@@ -12,6 +12,6 @@ Read [PLAN.md](./PLAN.md) before changing the product. It records the MVP, the B
 - Use Vite, vanilla TypeScript, and plain CSS. Deploy the static build to GitHub Pages from a public `geetcode` repository under the user's personal GitHub account.
 - Store progress in browser `localStorage` with no account or cross-device sync in v1. A verse shared by multiple sets has one memorization state.
 
-**Status:** MVP and GitHub Pages workflow implemented locally; not deployed. All 35 Vedabase links were checked against their verse page titles. Syllabus provider/version is still unverified.
+**Status:** MVP deployed at [GeetCode](https://ysshuklashreyank.github.io/geetcode/). All 35 Vedabase links were checked against their verse page titles. Syllabus provider/version is still unverified.
 
 See [README.md](./README.md) for local commands and deployment setup.
