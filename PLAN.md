@@ -2,13 +2,14 @@
 
 ## Learner flow
 
-1. Start on **Bhakti Sastri** or switch to **Bhakti Vaibhav** or a **Bhagavad-gita Sloka Ratnavali** level.
-2. Browse verse references in collapsible units, cantos, or chapters.
-3. Use **Open on Vedabase** to open the verse in a new tab without losing the checklist.
+1. Start on **Bhakti Sastri** or switch to **Bhakti Vaibhav**, **Bhakti Vedanta**, or a **Bhagavad-gita Sloka Ratnavali** level.
+2. Browse verse references in collapsible units, cantos, or chapters. Each section shows memorization progress above its checklist rows.
+3. Use the eye icon for an inline preview, the dice icon to preview a matching entry at random, or the external-link icon to open Vedabase in a new tab without losing the checklist.
 4. Return and toggle **Memorized**. A learner should check it only when ready to recite both the Sanskrit and English translation.
 5. See `X of Y memorized` for the selected course. Use **Show remaining** to hide memorized entries.
+6. Bookmark tricky verses without changing memorization progress. Use **Saved only** to review them in the checklist or Practice mode.
 
-Store completion by stable verse ID. Progress stays in the current browser; it does not sync across devices and can be lost when browser data is cleared. GeetCode tracks self-reported memorization; it does not grade recitation or certify exam readiness.
+Store completion and bookmarks separately by stable verse ID. Both stay in the current browser; they do not sync across devices and can be lost when browser data is cleared. GeetCode tracks self-reported memorization; it does not grade recitation or certify exam readiness.
 
 ## Bhakti Sastri
 
@@ -51,6 +52,24 @@ Source: *Bhagavata Ratnamala: A Necklace of Nectar Verses*, Cantos 1-6, condense
 | **Total** | **75** |
 
 Keep SB 3.29.11-12 as one entry, as in the booklet. Link to the corresponding Vedabase.cc verses. Keep the PDF as local reference material; do not bundle it with the site.
+
+## Bhakti Vedanta
+
+Source: eight syllabus photos supplied in chat, numbered 1-77. Keep the reference order within each Srimad Bhagavatam canto:
+
+| Canto | Entries |
+| --- | ---: |
+| 7 | 9 |
+| 8 | 6 |
+| 9 | 4 |
+| 10 | 40 |
+| 11 | 15 |
+| 12 | 3 |
+| **Total** | **77** |
+
+Keep SB 10.6.37-38 as one entry. SB 8.3.20 and 9.4.18 link to the combined Vedabase.cc pages for 8.3.20-21 and 9.4.18-20, respectively. Their checkboxes cover only the numbered syllabus verse, so do not preview the longer passage.
+
+Use Vedabase.cc through Canto 10, Chapter 13. The remaining chapters of Canto 10 and Cantos 11-12 link to Vedabase.io and are link-only. References were checked against the respective Vedabase indexes.
 
 ## Bhagavad-gita Sloka Ratnavali
 

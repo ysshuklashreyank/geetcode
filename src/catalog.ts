@@ -23,7 +23,7 @@ interface Course {
   groups: readonly VerseGroup[];
 }
 
-export const courseIds = ["sastri", "vaibhav", "ratnavali", "ratnavali2"] as const;
+export const courseIds = ["sastri", "vaibhav", "vedanta", "ratnavali", "ratnavali2"] as const;
 export type CourseId = (typeof courseIds)[number];
 
 function gitaVerse(ref: GitaRef): Verse {
@@ -45,6 +45,28 @@ const fullGitaUnits: readonly (readonly VerseRef[])[] = [
 
 function bookVerse(ref: string, label: string): Verse {
   return { ref, label, url: `https://vedabase.cc/${ref}/`, previewRef: ref };
+}
+
+const combinedBhagavatamPages: Partial<Record<BhagavatamRef, BhagavatamRef>> = {
+  "8.3.20": "8.3.20-21",
+  "9.4.18": "9.4.18-20",
+};
+
+function bhagavatamVerse(number: BhagavatamRef): Verse {
+  const ref = `sb/${number.replaceAll(".", "/")}`;
+  const label = `SB ${number}`;
+  const [canto, chapter] = number.split(".");
+
+  if (Number(canto) > 10 || (canto === "10" && Number(chapter) > 13)) {
+    return { ref, label, url: `https://vedabase.io/en/library/${ref}/` };
+  }
+
+  const combined = combinedBhagavatamPages[number];
+  if (combined) {
+    return { ref, label, url: `https://vedabase.cc/sb/${combined.replaceAll(".", "/")}/` };
+  }
+
+  return bookVerse(ref, label);
 }
 
 const nectarOfDevotion: Verse[] = [
@@ -111,6 +133,30 @@ const vaibhavCantos: readonly (readonly BhagavatamRef[])[] = [
     "6.11.25", "6.11.26", "6.11.27", "6.14.5", "6.17.28",
   ],
 ];
+
+const vedantaCantos: readonly (readonly BhagavatamRef[])[] = [
+  ["7.1.26", "7.5.5", "7.5.30", "7.5.31", "7.5.32", "7.8.17", "7.9.9", "7.9.45", "7.12.1"],
+  ["8.3.15", "8.3.17", "8.3.20", "8.7.44", "8.19.24", "8.23.16"],
+  ["9.4.18", "9.4.63", "9.19.17", "9.21.12"],
+  [
+    "10.1.13", "10.1.16", "10.1.58", "10.2.26", "10.2.31", "10.2.32", "10.2.37", "10.5.25",
+    "10.6.37-38", "10.8.4", "10.8.45", "10.9.18", "10.9.20", "10.9.21", "10.10.38",
+    "10.13.60", "10.14.1", "10.14.4", "10.14.8", "10.14.31", "10.14.32", "10.14.38",
+    "10.14.58", "10.21.5", "10.21.18", "10.23.33", "10.30.28", "10.31.9", "10.31.15",
+    "10.32.22", "10.38.12", "10.43.17", "10.44.14", "10.44.15", "10.47.61", "10.52.37",
+    "10.81.16", "10.82.48", "10.84.13", "10.88.8",
+  ],
+  [
+    "11.2.29", "11.2.35", "11.2.42", "11.3.21", "11.3.30", "11.5.34", "11.5.41", "11.6.46",
+    "11.8.31", "11.9.29", "11.14.21", "11.17.27", "11.20.8", "11.20.17", "11.23.57",
+  ],
+  ["12.3.51", "12.12.50", "12.13.23"],
+];
+
+const vedantaCantoNotes: Partial<Record<number, string>> = {
+  8: "For SB 8.3.20, practice only the first verse on Vedabase's combined 8.3.20-21 page.",
+  9: "For SB 9.4.18, practice only the first verse on Vedabase's combined 9.4.18-20 page.",
+};
 
 const ratnavaliLevel1Chapters: readonly (readonly GitaRef[])[] = [
   ["1.1"],
@@ -184,7 +230,16 @@ export const courses: Readonly<Record<CourseId, Course>> = {
     description: "75 entries from Srimad Bhagavatam Cantos 1-6, following Bhagavata Ratnamala.",
     groups: vaibhavCantos.map((refs, index) => ({
       title: `Canto ${index + 1}`,
-      verses: refs.map((ref) => bookVerse(`sb/${ref.replaceAll(".", "/")}`, `SB ${ref}`)),
+      verses: refs.map(bhagavatamVerse),
+    })),
+  },
+  vedanta: {
+    title: "Bhakti Vedanta",
+    description: "77 entries from Srimad Bhagavatam Cantos 7-12. Later chapters link to Vedabase.io without inline previews.",
+    groups: vedantaCantos.map((refs, index) => ({
+      title: `Canto ${index + 7}`,
+      note: vedantaCantoNotes[index + 7],
+      verses: refs.map(bhagavatamVerse),
     })),
   },
   ratnavali: {

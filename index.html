@@ -27,16 +27,19 @@
     </header>
 
     <main class="shell">
-      <section class="intro" aria-labelledby="intro-title">
-        <div class="intro-copy">
-          <p class="eyebrow">Verse practice</p>
-          <h1 id="intro-title">One verse at a time.</h1>
-          <p class="intro-description">
-            Open a verse on Vedabase and practice. Come back to mark it memorized.
-          </p>
+      <header class="set-overview">
+        <div class="set-copy">
+          <p class="eyebrow">Shloka practice</p>
+          <h1 id="set-title">Bhakti Sastri</h1>
+          <p id="set-description">All 45 entries from the five-unit syllabus.</p>
         </div>
-        <div class="verse-art" aria-hidden="true"><span></span></div>
-      </section>
+        <div class="progress-card">
+          <label for="progress-bar">Your progress</label>
+          <span id="progress-count" role="status" aria-atomic="true"></span>
+          <progress id="progress-bar" value="0" max="45"></progress>
+          <p class="local-note">Progress stays in this browser.</p>
+        </div>
+      </header>
 
       <div class="course-picker" role="group" aria-label="Study course" hidden>
         <button type="button" id="course-sastri" class="review-button" aria-pressed="true" aria-controls="course-checklist">
@@ -45,41 +48,42 @@
         <button type="button" id="course-vaibhav" class="review-button" aria-pressed="false" aria-controls="course-checklist">
           Bhakti Vaibhav
         </button>
-        <button type="button" id="course-ratnavali" class="review-button" aria-pressed="false" aria-controls="course-checklist">
-          Bhagavad-gita Sloka Ratnavali - Level 1
+        <button type="button" id="course-vedanta" class="review-button" aria-pressed="false" aria-controls="course-checklist">
+          Bhakti Vedanta
         </button>
-        <button type="button" id="course-ratnavali-2" class="review-button" aria-pressed="false" aria-controls="course-checklist">
-          Bhagavad-gita Sloka Ratnavali - Level 2
+        <button type="button" id="course-ratnavali" class="review-button" aria-pressed="false" aria-controls="course-checklist" aria-label="Bhagavad-gita Sloka Ratnavali - Level 1">
+          Ratnavali - Level 1
+        </button>
+        <button type="button" id="course-ratnavali-2" class="review-button" aria-pressed="false" aria-controls="course-checklist" aria-label="Bhagavad-gita Sloka Ratnavali - Level 2">
+          Ratnavali - Level 2
         </button>
       </div>
       <section id="course-checklist" class="checklist" aria-labelledby="set-title">
-        <div class="set-overview">
-          <h2 id="set-title">Bhakti Sastri</h2>
-          <p id="set-description">All 45 entries from the five-unit syllabus.</p>
-          <div class="progress-label">
-            <label for="progress-bar">Your progress</label>
-            <span id="progress-count" role="status" aria-atomic="true"></span>
-          </div>
-          <progress id="progress-bar" value="0" max="45"></progress>
-          <p class="local-note">Progress stays in this browser. No sign-in needed.</p>
-        </div>
         <div class="toolbar">
           <form id="verse-search" role="search" aria-label="Search current study list">
-            <label for="verse-query">Search verses</label>
+            <label for="verse-query" class="visually-hidden">Search verses</label>
             <div class="search-controls">
-              <input id="verse-query" type="search" maxlength="200" placeholder="Verse number or words" />
-              <button type="submit" class="review-button">Search</button>
+              <input id="verse-query" type="search" maxlength="200" placeholder="Search verses" />
+              <button type="submit" class="review-button icon-button" id="submit-search" aria-label="Search" title="Search"></button>
               <button type="button" class="review-button" id="clear-search" hidden>Clear</button>
             </div>
           </form>
-          <label class="filter">
-            <input type="checkbox" id="remaining-only" />
-            Show remaining
-          </label>
-          <button type="button" class="review-button" id="random-verse">Random shloka</button>
+          <div class="toolbar-actions">
+            <label class="filter">
+              <input type="checkbox" id="remaining-only" />
+              Show remaining
+            </label>
+            <label class="filter">
+              <input type="checkbox" id="saved-only" />
+              Saved only
+            </label>
+            <button type="button" class="review-button icon-button" id="random-verse" aria-label="Random shloka" title="Random shloka" aria-haspopup="dialog"></button>
+          </div>
         </div>
         <p id="search-status" class="local-note" role="status" hidden></p>
+        <p id="random-status" class="local-note" role="status" hidden>No matching verses have an inline preview.</p>
         <p id="storage-warning" class="warning" role="status" hidden></p>
+        <p id="saved-warning" class="warning" role="status" hidden></p>
         <div id="verse-groups"></div>
         <p id="empty-state" class="empty-state" role="status" hidden>
           All entries are memorized. Turn off Show remaining to see them again.

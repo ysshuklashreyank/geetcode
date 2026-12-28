@@ -1,7 +1,7 @@
 import assert from "node:assert/strict";
 import test from "node:test";
 import { courses } from "../src/catalog.ts";
-import { loadProgress, saveProgress } from "../src/progress.ts";
+import { loadProgress, loadSavedVerses, saveProgress, saveSavedVerses } from "../src/progress.ts";
 
 test("memorizing and unmarking a verse updates saved progress", () => {
   const data = new Map();
@@ -19,6 +19,35 @@ test("memorizing and unmarking a verse updates saved progress", () => {
   reloaded.delete("2.13");
   saveProgress(storage, reloaded);
   assert.deepEqual([...loadProgress(storage)], []);
+});
+
+test("bookmarks reload by verse ID without changing memorization progress", () => {
+  const data = new Map([["geetcode:memorized:v1", '["2.13","sb/1/1/1"]']]);
+  const storage = {
+    getItem: (key) => data.get(key) ?? null,
+    setItem: (key, value) => data.set(key, value),
+  };
+  const saved = loadSavedVerses(storage);
+  assert.equal(saved.size, 0);
+  saved.add("2.13").add("sb/10/6/37-38").add("sb/12/13/23");
+  saveSavedVerses(storage, saved);
+
+  const reloaded = loadSavedVerses(storage);
+  assert.deepEqual([...reloaded], ["2.13", "sb/10/6/37-38", "sb/12/13/23"]);
+  reloaded.delete("2.13");
+  saveSavedVerses(storage, reloaded);
+  assert.deepEqual([...loadSavedVerses(storage)], ["sb/10/6/37-38", "sb/12/13/23"]);
+  assert.deepEqual([...loadProgress(storage)], ["2.13", "sb/1/1/1"]);
+});
+
+test("invalid bookmarks do not replace or invalidate stored progress", () => {
+  const data = new Map([
+    ["geetcode:memorized:v1", '["2.13"]'],
+    ["geetcode:saved:v1", '["sb/9/4/18-20"]'],
+  ]);
+  const storage = { getItem: (key) => data.get(key) ?? null };
+  assert.throws(() => loadSavedVerses(storage), /Unrecognized GeetCode saved verse data/);
+  assert.deepEqual([...loadProgress(storage)], ["2.13"]);
 });
 
 test("Bhakti Sastri preserves unit order and all 45 entries", () => {
@@ -58,6 +87,42 @@ test("Bhakti Vaibhav progress round-trips without losing existing Bhakti Sastri 
   progress.add("sb/1/1/1").add("sb/3/29/11-12");
   saveProgress(storage, progress);
   assert.deepEqual([...loadProgress(storage)], [...legacy, "sb/1/1/1", "sb/3/29/11-12"]);
+});
+
+test("Bhakti Vedanta groups 77 unique syllabus entries into Cantos 7-12", () => {
+  const { groups } = courses.vedanta;
+  assert.deepEqual(groups.map(({ title, verses }) => [title, verses.length]), [
+    ["Canto 7", 9], ["Canto 8", 6], ["Canto 9", 4], ["Canto 10", 40], ["Canto 11", 15], ["Canto 12", 3],
+  ]);
+  const refs = groups.flatMap(({ verses }, index) => verses.map(({ ref }) => {
+    assert.match(ref, new RegExp(`^sb/${index + 7}/\\d+/\\d+(?:-\\d+)?$`));
+    return ref;
+  }));
+  assert.equal(new Set(refs).size, 77);
+});
+
+test("Bhakti Vedanta keeps syllabus scope distinct from its Vedabase pages", () => {
+  const verses = courses.vedanta.groups.flatMap(({ verses }) => verses);
+  const sources = new Map(verses.map(({ ref, label, url, previewRef }) => [ref, [label, url, previewRef]]));
+  assert.deepEqual(sources.get("sb/8/3/20"), ["SB 8.3.20", "https://vedabase.cc/sb/8/3/20-21/", undefined]);
+  assert.deepEqual(sources.get("sb/9/4/18"), ["SB 9.4.18", "https://vedabase.cc/sb/9/4/18-20/", undefined]);
+  assert.deepEqual(sources.get("sb/10/6/37-38"), ["SB 10.6.37-38", "https://vedabase.cc/sb/10/6/37-38/", "sb/10/6/37-38"]);
+  assert.deepEqual(sources.get("sb/10/13/60"), ["SB 10.13.60", "https://vedabase.cc/sb/10/13/60/", "sb/10/13/60"]);
+  assert.deepEqual(sources.get("sb/10/14/1"), ["SB 10.14.1", "https://vedabase.io/en/library/sb/10/14/1/", undefined]);
+  assert.deepEqual(sources.get("sb/12/13/23"), ["SB 12.13.23", "https://vedabase.io/en/library/sb/12/13/23/", undefined]);
+});
+
+test("Bhakti Vedanta progress restores paired and link-only entries alongside older courses", () => {
+  const legacy = ["2.13", "sb/1/1/1", "10.12-13"];
+  let saved = JSON.stringify(legacy);
+  const storage = {
+    getItem: () => saved,
+    setItem: (_key, value) => { saved = value; },
+  };
+  const progress = loadProgress(storage);
+  progress.add("sb/8/3/20").add("sb/10/6/37-38").add("sb/12/13/23");
+  saveProgress(storage, progress);
+  assert.deepEqual([...loadProgress(storage)], [...legacy, "sb/8/3/20", "sb/10/6/37-38", "sb/12/13/23"]);
 });
 
 test("Ratnavali Level 1 keeps 97 entries in chapter order and preserves verse pairs", () => {

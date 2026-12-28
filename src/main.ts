@@ -1,5 +1,5 @@
 import { courseIds, courses, type CourseId, type Verse } from "./catalog.ts";
-import { loadProgress, saveProgress } from "./progress.ts";
+import { loadProgress, loadSavedVerses, saveProgress, saveSavedVerses } from "./progress.ts";
 import { firstVerseLine, loadVersePreview } from "./verse-preview.ts";
 import { isReferenceQuery, matchesVerseLabel, searchVerseText } from "./verse-search.ts";
 
@@ -9,11 +9,29 @@ function requireElement<T extends HTMLElement>(selector: string): T {
   return element;
 }
 
+function actionIcon(pathData: string): SVGSVGElement {
+  const namespace = "http://www.w3.org/2000/svg";
+  const icon = document.createElementNS(namespace, "svg");
+  icon.setAttribute("viewBox", "0 0 24 24");
+  icon.setAttribute("aria-hidden", "true");
+  icon.setAttribute("focusable", "false");
+  icon.setAttribute("fill", "none");
+  icon.setAttribute("stroke", "currentColor");
+  icon.setAttribute("stroke-width", "2");
+  icon.setAttribute("stroke-linecap", "round");
+  icon.setAttribute("stroke-linejoin", "round");
+  const path = document.createElementNS(namespace, "path");
+  path.setAttribute("d", pathData);
+  icon.append(path);
+  return icon;
+}
+
 const themeToggle = requireElement<HTMLButtonElement>("#theme-toggle");
 const coursePicker = requireElement(".course-picker");
 const courseButtons: Record<CourseId, HTMLButtonElement> = {
   sastri: requireElement<HTMLButtonElement>("#course-sastri"),
   vaibhav: requireElement<HTMLButtonElement>("#course-vaibhav"),
+  vedanta: requireElement<HTMLButtonElement>("#course-vedanta"),
   ratnavali: requireElement<HTMLButtonElement>("#course-ratnavali"),
   ratnavali2: requireElement<HTMLButtonElement>("#course-ratnavali-2"),
 };
@@ -22,14 +40,18 @@ const courseDescription = requireElement("#set-description");
 const progressBar = requireElement<HTMLProgressElement>("#progress-bar");
 const progressCount = requireElement("#progress-count");
 const remainingOnly = requireElement<HTMLInputElement>("#remaining-only");
+const savedOnly = requireElement<HTMLInputElement>("#saved-only");
 const searchForm = requireElement<HTMLFormElement>("#verse-search");
 const searchInput = requireElement<HTMLInputElement>("#verse-query");
+const searchSubmit = requireElement<HTMLButtonElement>("#submit-search");
 const clearSearch = requireElement<HTMLButtonElement>("#clear-search");
 const searchStatus = requireElement("#search-status");
 const randomVerse = requireElement<HTMLButtonElement>("#random-verse");
+const randomStatus = requireElement("#random-status");
 const verseGroups = requireElement("#verse-groups");
 const emptyState = requireElement("#empty-state");
 const storageWarning = requireElement("#storage-warning");
+const savedWarning = requireElement("#saved-warning");
 const previewDialog = requireElement<HTMLDialogElement>("#verse-preview");
 const previewClose = requireElement<HTMLButtonElement>("#preview-close");
 const previewTitle = requireElement("#preview-title");
@@ -58,6 +80,8 @@ let practice: { groupTitle: string; queue: PreviewableVerse[]; total: number } |
 let activeCourse: CourseId = "sastri";
 let memorized = new Set<string>();
 let canSave = true;
+let savedVerses = new Set<string>();
+let canSaveBookmarks = true;
 let searchMatches: Set<string> | undefined;
 let activeSearch: AbortController | undefined;
 
@@ -90,32 +114,40 @@ themeToggle.addEventListener("click", () => {
 renderTheme();
 themeToggle.hidden = false;
 
-function warnStorage(message: string): void {
-  storageWarning.hidden = false;
-  storageWarning.textContent = message;
+function warnStorage(warning: HTMLElement, message: string): void {
+  warning.hidden = false;
+  warning.textContent = message;
 }
 
 try {
   memorized = loadProgress(window.localStorage);
 } catch {
   canSave = false;
-  warnStorage("Saved progress could not be read. Changes will last only until you leave or reload.");
+  warnStorage(storageWarning, "Saved progress could not be read. Changes will last only until you leave or reload.");
+}
+
+try {
+  savedVerses = loadSavedVerses(window.localStorage);
+} catch {
+  canSaveBookmarks = false;
+  warnStorage(savedWarning, "Bookmarks could not be read. Changes will last only until you leave or reload.");
 }
 
 interface RenderedRow {
   ref: string;
-  label: string;
   row: HTMLLIElement;
   checkbox: HTMLInputElement;
+  saveButton: HTMLButtonElement;
 }
 
 interface RenderedGroup {
   section: HTMLElement;
   button: HTMLButtonElement;
   count: HTMLElement;
+  progress: HTMLProgressElement;
   rows: RenderedRow[];
   practiceButton: HTMLButtonElement;
-  practiceVerses: readonly PreviewableVerse[];
+  previewableVerses: readonly PreviewableVerse[];
   open: () => void;
 }
 
@@ -130,33 +162,51 @@ function updateProgress(): void {
   progressCount.textContent = `${done} of ${verses.length} memorized`;
 }
 
-function passesRemainingFilter(ref: string): boolean {
-  return !remainingOnly.checked || !memorized.has(ref);
+function passesReviewFilters(ref: string): boolean {
+  return (!remainingOnly.checked || !memorized.has(ref)) && (!savedOnly.checked || savedVerses.has(ref));
+}
+
+function passesChecklistFilters(ref: string): boolean {
+  return passesReviewFilters(ref) && (searchMatches === undefined || searchMatches.has(ref));
+}
+
+function randomCandidates(): PreviewableVerse[] {
+  return renderedGroups.flatMap(({ previewableVerses }) =>
+    previewableVerses.filter(({ ref }) => passesChecklistFilters(ref)),
+  );
 }
 
 function updateVisibility(): void {
   let visibleRows = 0;
-  for (const { section, count, rows, practiceButton, practiceVerses } of renderedGroups) {
+  for (const { section, count, progress, rows, practiceButton, previewableVerses } of renderedGroups) {
     let done = 0;
     let visible = 0;
-    for (const { ref, row, checkbox } of rows) {
+    for (const { ref, row, checkbox, saveButton } of rows) {
       const isDone = memorized.has(ref);
+      const isSaved = savedVerses.has(ref);
       if (isDone) done += 1;
       checkbox.checked = isDone;
-      row.hidden = !passesRemainingFilter(ref) || (searchMatches !== undefined && !searchMatches.has(ref));
+      saveButton.setAttribute("aria-pressed", String(isSaved));
+      saveButton.title = isSaved ? "Remove bookmark" : "Save for review";
+      row.hidden = !passesChecklistFilters(ref);
       if (!row.hidden) visible += 1;
     }
 
     count.textContent = `${done} / ${rows.length}`;
-    practiceButton.hidden = !practiceVerses.some(({ ref }) => passesRemainingFilter(ref));
+    progress.value = done;
+    practiceButton.hidden = !previewableVerses.some(({ ref }) => passesReviewFilters(ref));
     section.hidden = visible === 0;
     visibleRows += visible;
   }
   emptyState.hidden = visibleRows !== 0 || activeSearch !== undefined;
-  emptyState.textContent = searchMatches
-    ? "No verses match the current filters."
-    : "All entries are memorized. Turn off Show remaining to see them again.";
-  randomVerse.disabled = visibleRows === 0 || activeSearch !== undefined;
+  emptyState.textContent = savedOnly.checked
+    ? "No saved verses match the current filters. Turn off Saved only to see other verses."
+    : searchMatches
+      ? "No verses match the current filters."
+      : "All entries are memorized. Turn off Show remaining to see them again.";
+  const hasPreview = randomCandidates().length > 0;
+  randomVerse.disabled = !hasPreview || activeSearch !== undefined;
+  randomStatus.hidden = hasPreview || visibleRows === 0 || activeSearch !== undefined;
 }
 
 function announceSearch(message: string): void {
@@ -222,7 +272,7 @@ function setVerseMemorized(ref: string, checked: boolean): void {
       saveProgress(window.localStorage, memorized);
       storageWarning.hidden = true;
     } catch {
-      warnStorage("Progress could not be saved to this browser. It may be lost when you reload.");
+      warnStorage(storageWarning, "Progress could not be saved to this browser. It may be lost when you reload.");
     }
   }
 
@@ -235,15 +285,35 @@ function toggleVerse(entry: RenderedRow): void {
   const moveFocus = document.activeElement === checkbox;
   setVerseMemorized(ref, checkbox.checked);
 
-  if (moveFocus && row.hidden) {
-    const rows = renderedGroups.flatMap((group) => group.rows);
-    const index = rows.indexOf(entry);
-    const isVisible = ({ row }: RenderedRow) => !row.closest("[hidden]");
-    const next = rows.slice(index + 1).find(isVisible);
-    const previous = rows.slice(0, index).reverse().find(isVisible);
-    const firstVisibleGroup = renderedGroups.find(({ section }) => !section.hidden);
-    (next?.checkbox ?? previous?.checkbox ?? firstVisibleGroup?.button ?? remainingOnly).focus();
+  if (moveFocus && row.hidden) focusAfterHiddenRow(entry, "checkbox", remainingOnly);
+}
+
+function toggleBookmark(entry: RenderedRow): void {
+  const { ref, row, saveButton } = entry;
+  const moveFocus = document.activeElement === saveButton;
+  if (!savedVerses.delete(ref)) savedVerses.add(ref);
+
+  if (canSaveBookmarks) {
+    try {
+      saveSavedVerses(window.localStorage, savedVerses);
+      savedWarning.hidden = true;
+    } catch {
+      warnStorage(savedWarning, "Bookmarks could not be saved to this browser. They may be lost when you reload.");
+    }
   }
+
+  updateVisibility();
+  if (moveFocus && row.hidden) focusAfterHiddenRow(entry, "saveButton", savedOnly);
+}
+
+function focusAfterHiddenRow(entry: RenderedRow, control: "checkbox" | "saveButton", fallback: HTMLElement): void {
+  const rows = renderedGroups.flatMap((group) => group.rows);
+  const index = rows.indexOf(entry);
+  const isVisible = ({ row }: RenderedRow) => !row.closest("[hidden]");
+  const next = rows.slice(index + 1).find(isVisible);
+  const previous = rows.slice(0, index).reverse().find(isVisible);
+  const firstVisibleGroup = renderedGroups.find(({ section }) => !section.hidden);
+  (next?.[control] ?? previous?.[control] ?? firstVisibleGroup?.button ?? fallback).focus();
 }
 
 function setPreviewVerse(label: string, url: string, revisedUrl?: string): void {
@@ -414,16 +484,22 @@ function renderChecklist(): void {
   renderedGroups = groups.map(({ title: groupTitle, note, verses }, index) => {
     const section = document.createElement("section");
     section.className = "verse-group";
-    const heading = document.createElement("h3");
+    const heading = document.createElement("h2");
     heading.className = "group-heading";
     const button = document.createElement("button");
     button.type = "button";
     button.className = "group-toggle";
     const name = document.createElement("span");
     name.textContent = groupTitle;
+    const groupProgress = document.createElement("span");
+    groupProgress.className = "group-progress";
     const count = document.createElement("span");
     count.className = "group-count";
-    button.append(name, count);
+    const progress = document.createElement("progress");
+    progress.max = verses.length;
+    progress.setAttribute("aria-hidden", "true");
+    groupProgress.append(count, progress);
+    button.append(name, groupProgress);
     heading.append(button);
 
     const panel = document.createElement("div");
@@ -454,15 +530,24 @@ function renderChecklist(): void {
       panel.append(paragraph);
     }
 
-    const practiceVerses = verses.filter((verse): verse is PreviewableVerse => verse.previewRef !== undefined);
+    const previewableVerses = verses.filter((verse): verse is PreviewableVerse => verse.previewRef !== undefined);
     const practiceButton = document.createElement("button");
     practiceButton.type = "button";
     practiceButton.className = "review-button practice-start";
     practiceButton.textContent = "Practice this section";
     practiceButton.setAttribute("aria-haspopup", "dialog");
     practiceButton.addEventListener("click", () => {
-      startPractice(groupTitle, practiceVerses.filter(({ ref }) => passesRemainingFilter(ref)));
+      startPractice(groupTitle, previewableVerses.filter(({ ref }) => passesReviewFilters(ref)));
     });
+
+    const columns = document.createElement("div");
+    columns.className = "verse-columns";
+    columns.setAttribute("aria-hidden", "true");
+    for (const title of ["Status", "Verse", "Actions"]) {
+      const column = document.createElement("span");
+      column.textContent = title;
+      columns.append(column);
+    }
 
     const list = document.createElement("ul");
     list.className = "verse-list";
@@ -488,39 +573,47 @@ function renderChecklist(): void {
         verseCues.set(row, { ref: previewRef, text: cue });
       }
 
+      const actions = document.createElement("div");
+      actions.className = "verse-row-actions";
+      const saveButton = document.createElement("button");
+      saveButton.type = "button";
+      saveButton.className = "review-button icon-button verse-save";
+      saveButton.setAttribute("aria-label", `Save ${verseLabel} for review`);
+      saveButton.append(actionIcon("M7 4h10a1 1 0 0 1 1 1v15l-6-4-6 4V5a1 1 0 0 1 1-1Z"));
+      actions.append(saveButton);
       const link = document.createElement("a");
-      link.className = "verse-link";
+      link.className = "review-button icon-button verse-source";
       link.href = url;
       link.target = "_blank";
       link.rel = "noopener noreferrer";
       const linkLabel = inPurport ? "Open purport on Vedabase" : "Open on Vedabase";
-      link.textContent = linkLabel;
+      link.title = `${linkLabel} (new tab)`;
       link.setAttribute("aria-label", `${linkLabel}: ${verseLabel} (new tab)`);
+      link.append(actionIcon("M13 4h7v7 M20 4l-9 9 M17 13v5a2 2 0 0 1-2 2H6a2 2 0 0 1-2-2V9a2 2 0 0 1 2-2h5"));
       if (previewRef) {
-        const actions = document.createElement("div");
-        actions.className = "verse-actions";
         const preview = document.createElement("button");
         preview.type = "button";
-        preview.className = "review-button";
-        preview.textContent = "Preview";
+        preview.className = "review-button icon-button";
+        preview.title = "Preview";
         preview.setAttribute("aria-label", `Preview ${verseLabel}`);
         preview.setAttribute("aria-haspopup", "dialog");
+        preview.append(actionIcon("M2 12Q12 -2 22 12Q12 26 2 12Z M15 12a3 3 0 1 0-6 0 3 3 0 1 0 6 0Z"));
         preview.addEventListener("click", () => showVersePreview(previewRef, verseLabel, url, revisedUrl));
-        actions.append(preview, link);
-        row.append(label, actions);
-      } else {
-        row.append(label, link);
+        actions.append(preview);
       }
+      actions.append(link);
+      row.append(label, actions);
       list.append(row);
 
-      const entry = { ref, label: verseLabel, row, checkbox };
+      const entry = { ref, row, checkbox, saveButton };
       checkbox.addEventListener("change", () => toggleVerse(entry));
+      saveButton.addEventListener("click", () => toggleBookmark(entry));
       return entry;
     });
 
-    panel.append(practiceButton, list);
+    panel.append(practiceButton, columns, list);
     section.append(heading, panel);
-    return { section, button, count, rows, practiceButton, practiceVerses, open };
+    return { section, button, count, progress, rows, practiceButton, previewableVerses, open };
   });
 
   verseGroups.replaceChildren(...renderedGroups.map(({ section }) => section));
@@ -530,6 +623,7 @@ function renderChecklist(): void {
 }
 
 remainingOnly.addEventListener("change", updateVisibility);
+savedOnly.addEventListener("change", updateVisibility);
 searchInput.addEventListener("input", clearVerseSearch);
 clearSearch.addEventListener("click", () => {
   searchInput.value = "";
@@ -540,15 +634,13 @@ searchForm.addEventListener("submit", (event) => {
   event.preventDefault();
   void submitVerseSearch();
 });
+searchSubmit.append(actionIcon("M16 16l5 5 M18 11a7 7 0 1 0-14 0 7 7 0 1 0 14 0Z"));
+randomVerse.append(actionIcon("M6 3h12a3 3 0 0 1 3 3v12a3 3 0 0 1-3 3H6a3 3 0 0 1-3-3V6a3 3 0 0 1 3-3Z M8 8h.01 M16 8h.01 M12 12h.01 M8 16h.01 M16 16h.01"));
 randomVerse.addEventListener("click", () => {
-  const eligible = renderedGroups.flatMap((group) =>
-    group.rows.filter(({ row }) => !row.hidden).map((entry) => ({ group, entry }))
-  );
+  const eligible = randomCandidates();
   const pick = eligible[Math.floor(Math.random() * eligible.length)];
-  if (!pick) return;
-  pick.group.open();
-  pick.entry.checkbox.focus();
-  if (!searchMatches) announceSearch(`Picked ${pick.entry.label}.`);
+  if (!pick) throw new Error("Cannot pick a random verse without a preview.");
+  showVersePreview(pick.previewRef, pick.label, pick.url, pick.revisedUrl);
 });
 previewClose.addEventListener("click", () => previewDialog.close());
 practiceReveal.addEventListener("click", () => {
