@@ -2,34 +2,17 @@
 
 ## Learner flow
 
-1. Start on **Bhakti Sastri - Bhagavad-gita** or switch to **Starter Set**. Label the Starter Set as a short practice list, not the full exam syllabus.
-2. Browse verse references. Group Bhakti Sastri by syllabus unit; group the Starter Set by chapter.
+1. Start on **Bhakti Sastri** or switch to **Bhakti Vaibhav**.
+2. Browse verse references in collapsible syllabus units or cantos.
 3. Use **Open on Vedabase** to open the verse in a new tab without losing the checklist.
-4. Return and toggle **Memorized**. For the Bhakti Sastri set, a learner should check it only when ready to recite both the Sanskrit and English translation.
-5. See `X of Y memorized` for the selected set. Use **Show remaining** to hide memorized verses.
+4. Return and toggle **Memorized**. A learner should check it only when ready to recite both the Sanskrit and English translation.
+5. See `X of Y memorized` for the selected course. Use **Show remaining** to hide memorized entries.
 
-Use one verse catalog with a stable chapter-and-verse ID and a verified Vedabase URL for each entry. Sets reference catalog IDs in display order. Store completion by verse ID, not by set, so progress stays consistent between sets. Save progress in the current browser; it does not sync across devices and can be lost when browser data is cleared.
+Store completion by stable verse ID. Progress stays in the current browser; it does not sync across devices and can be lost when browser data is cleared. GeetCode tracks self-reported memorization; it does not grade recitation or certify exam readiness.
 
-## Bhakti Sastri - Bhagavad-gita
+## Bhakti Sastri
 
-Source: the syllabus image supplied in the planning chat, headed **Bhakti - sastri Verses for Memorization**. It does not show a provider or version. This is the Gita subset from that image, not a claim about a universal syllabus. Preserve the reference order shown in the source.
-
-| Unit | Bhagavad-gita references | New verses |
-| --- | --- | ---: |
-| 1 | 2.7, 2.44, 4.8, 4.9 | 4 |
-| 2 | 2.13, 2.20, 3.27, 5.22, 5.29, 6.47 | 6 |
-| 4 | 7.5, 7.14, 7.19, 8.5, 8.16, 9.2, 9.4, 9.14, 9.25, 9.26, 9.27, 9.29, 10.8, 10.10 | 14 |
-| 6 | 13.22, 13.23, 14.26, 15.15, 15.7 | 5 |
-| 7 | 4.2, 4.34, 18.54, 18.55, 18.65, 18.66 | 6 |
-| **Total** | | **35** |
-
-- **Unit 7 is cumulative.** Let learners review all 35 in-scope verses, including the six new ones. Earlier verses retain their existing progress and do not increase the set total.
-- The original seven-unit image includes ten non-Gita entries that are excluded from this Gita-only set. The separate full set uses the newer five-unit grouping below.
-- The source calls for oral assessment at the end of each module. GeetCode tracks self-reported memorization; it does not grade recitation or certify exam readiness.
-
-## Full Bhakti Sastri
-
-Source: the later syllabus image supplied in chat. It lists the same 45 references in a different order and five units. The provider and version are not shown.
+Source: the five-unit syllabus image supplied in chat. The provider and version are not shown.
 
 | Unit | References in source order | New entries |
 | --- | --- | ---: |
@@ -40,15 +23,38 @@ Source: the later syllabus image supplied in chat. It lists the same 45 referenc
 | 5 | Sri Isopanisad Invocation and Mantra 1; Nectar of Instruction Texts 1-4 | 6 |
 | **Total** | | **45** |
 
-Unit 5 review covers all 45 entries. Keep the existing 35 Gita IDs so progress carries over. Use the original editions on Vedabase.cc for previews; link the four Nectar of Devotion entries to the book and direct learners to course materials for their exact text.
+Unit 5 review covers all 45 entries. Keep all existing verse IDs so progress carries over. Use the original editions on Vedabase.cc for previews.
 
-## Starter Set
+Unit 4 links match the numbered stanzas in the [GRETIL Sanskrit edition of Bhakti-rasamrita-sindhu](https://gretil.sub.uni-goettingen.de/gretil/corpustei/sa_rUpagosvAmin-haribhaktirasAmRtasindhu.xml) to Caitanya-caritamrita:
 
-References in order: **2.13, 2.20, 6.47, 9.26, 18.66**. All five are also in the Bhakti Sastri set, so progress carries over.
+| Nectar of Devotion | Caitanya-caritamrita |
+| --- | --- |
+| 1.1.11 | [Madhya 19.167](https://vedabase.cc/cc/madhya/19/167/) |
+| 1.1.12 | [Madhya 19.170](https://vedabase.cc/cc/madhya/19/170/) |
+| 1.2.234 | [Madhya 17.136](https://vedabase.cc/cc/madhya/17/136/) |
+| 1.2.255 | [Adi 7.92, purport](https://vedabase.cc/cc/adi/7/92/) |
+
+Only preview the first three. For 1.2.255, the API would preview the main verse of Adi 7.92, not the quotation in its purport.
+
+## Bhakti Vaibhav
+
+Source: *Bhagavata Ratnamala: A Necklace of Nectar Verses*, Cantos 1-6, condensed for the Bhakti Vaibhava course and compiled by Gauranga Darshan Das. Keep references in booklet order, with these checklist totals:
+
+| Canto | Entries |
+| --- | ---: |
+| 1 | 16 |
+| 2 | 7 |
+| 3 | 17 |
+| 4 | 11 |
+| 5 | 11 |
+| 6 | 13 |
+| **Total** | **75** |
+
+Keep SB 3.29.11-12 as one entry, as in the booklet. Link to the corresponding Vedabase.cc verses. Keep the PDF as local reference material; do not bundle it with the site. Unit 5 review belongs to Bhakti Sastri only.
 
 ## Stack and hosting
 
-- **Frontend:** Vite, vanilla TypeScript, plain CSS, and typed verse and set data files.
+- **Frontend:** Vite, vanilla TypeScript, plain CSS, and typed verse data.
 - **Storage:** Browser `localStorage`. No backend, database, or accounts for v1.
 - **Hosting:** GitHub Pages on GitHub Free, from a public `geetcode` repository under the user's personal GitHub account. Target URL: `https://<username>.github.io/geetcode/`.
 - **Deployment:** Set Vite's `base` to `/geetcode/`. Set the Pages source to GitHub Actions and use a workflow that builds with `npm run build` and publishes `dist` on pushes to `main`.
@@ -57,5 +63,5 @@ References in order: **2.13, 2.20, 6.47, 9.26, 18.66**. All five are also in the
 
 1. Record syllabus provider/version if available. All 35 Vedabase links were verified against their page titles during implementation.
 2. Build the static checklist and browser-local progress.
-3. Verify that opening Vedabase leaves the checklist available; marking and unmarking update progress immediately and survive reload; shared verses stay in sync; **Show remaining** hides completed entries; and cumulative review does not double-count. Check keyboard navigation and mobile layout.
+3. Verify that opening Vedabase leaves the checklist available; marking and unmarking update progress for the selected course and survive reload; switching courses preserves both lists; **Show remaining** hides completed entries; and cumulative review does not double-count. Check keyboard navigation and mobile layout.
 4. After deployment, smoke-test the live `/geetcode/` URL. Confirm that styles and scripts load from the project subpath and progress survives a reload there.

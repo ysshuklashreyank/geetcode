@@ -1,5 +1,4 @@
-import { setIds, sets } from "./catalog.ts";
-import type { SetId } from "./catalog.ts";
+import { courseIds, courses, type CourseId } from "./catalog.ts";
 import { loadProgress, saveProgress } from "./progress.ts";
 import { loadVersePreview } from "./verse-preview.ts";
 
@@ -9,13 +8,13 @@ function requireElement<T extends HTMLElement>(selector: string): T {
   return element;
 }
 
-const setButtons = {
-  bhakti: requireElement<HTMLButtonElement>("#bhakti-set"),
-  full: requireElement<HTMLButtonElement>("#full-set"),
-  starter: requireElement<HTMLButtonElement>("#starter-set"),
+const coursePicker = requireElement(".course-picker");
+const courseButtons: Record<CourseId, HTMLButtonElement> = {
+  sastri: requireElement<HTMLButtonElement>("#course-sastri"),
+  vaibhav: requireElement<HTMLButtonElement>("#course-vaibhav"),
 };
-const title = requireElement("#set-title");
-const description = requireElement("#set-description");
+const courseTitle = requireElement("#set-title");
+const courseDescription = requireElement("#set-description");
 const progressBar = requireElement<HTMLProgressElement>("#progress-bar");
 const progressCount = requireElement("#progress-count");
 const remainingOnly = requireElement<HTMLInputElement>("#remaining-only");
@@ -36,7 +35,7 @@ const previewSource = requireElement<HTMLAnchorElement>("#preview-source");
 const previewRevised = requireElement<HTMLAnchorElement>("#preview-revised");
 let previewRequest = 0;
 
-let activeSet: SetId = "bhakti";
+let activeCourse: CourseId = "sastri";
 let reviewMode = false;
 let memorized = new Set<string>();
 let canSave = true;
@@ -70,7 +69,7 @@ let renderedGroups: RenderedGroup[] = [];
 const expandedGroups = new Map<string, boolean>();
 
 function updateProgress(): void {
-  const verses = sets[activeSet].groups.flatMap((group) => group.verses);
+  const verses = courses[activeCourse].groups.flatMap((group) => group.verses);
   const done = verses.filter(({ ref }) => memorized.has(ref)).length;
   progressBar.max = verses.length;
   progressBar.value = done;
@@ -159,19 +158,18 @@ async function showVersePreview(
   }
 }
 
-function renderSet(): void {
-  const set = sets[activeSet];
-  title.textContent = set.title;
-  description.textContent = set.description;
-  for (const id of setIds) {
-    setButtons[id].setAttribute("aria-pressed", String(id === activeSet));
+function renderChecklist(): void {
+  const { title, description, groups, review } = courses[activeCourse];
+  courseTitle.textContent = title;
+  courseDescription.textContent = description;
+  for (const id of courseIds) {
+    courseButtons[id].setAttribute("aria-pressed", String(id === activeCourse));
   }
-  reviewToggle.hidden = !set.review;
-  reviewToggle.textContent = set.reviewLabel ?? "";
-  reviewToggle.setAttribute("aria-pressed", String(reviewMode));
+  const activeReview = reviewMode ? review : undefined;
+  reviewToggle.hidden = !review;
+  reviewToggle.setAttribute("aria-pressed", String(Boolean(activeReview)));
 
-  const groups = reviewMode && set.review ? [set.review] : set.groups;
-  renderedGroups = groups.map(({ title: groupTitle, note, verses }, index) => {
+  renderedGroups = (activeReview ? [activeReview] : groups).map(({ title: groupTitle, note, verses }, index) => {
     const section = document.createElement("section");
     section.className = "verse-group";
     const heading = document.createElement("h3");
@@ -187,7 +185,7 @@ function renderSet(): void {
     heading.append(button);
 
     const panel = document.createElement("div");
-    panel.id = `group-${activeSet}-${reviewMode ? "review" : "units"}-${index}`;
+    panel.id = `group-${activeCourse}-${activeReview ? "review" : "sections"}-${index}`;
     button.setAttribute("aria-controls", panel.id);
     let expanded = expandedGroups.get(panel.id) ?? index === 0;
     function updateExpansion(): void {
@@ -211,7 +209,7 @@ function renderSet(): void {
     const list = document.createElement("ul");
     list.className = "verse-list";
     list.setAttribute("role", "list");
-    const rows = verses.map(({ ref, label: verseLabel, url, previewRef, revisedUrl }) => {
+    const rows = verses.map(({ ref, label: verseLabel, url, previewRef, revisedUrl, inPurport }) => {
       const row = document.createElement("li");
       row.className = "verse-row";
       const label = document.createElement("label");
@@ -229,7 +227,7 @@ function renderSet(): void {
       link.href = url;
       link.target = "_blank";
       link.rel = "noopener noreferrer";
-      const linkLabel = previewRef ? "Open on Vedabase" : "Open book on Vedabase";
+      const linkLabel = inPurport ? "Open purport on Vedabase" : "Open on Vedabase";
       link.textContent = linkLabel;
       link.setAttribute("aria-label", `${linkLabel}: ${verseLabel} (new tab)`);
       if (previewRef) {
@@ -264,20 +262,20 @@ function renderSet(): void {
   updateVisibility();
 }
 
-for (const id of setIds) {
-  setButtons[id].addEventListener("click", () => {
-    if (id === activeSet) return;
-    activeSet = id;
-    reviewMode = false;
-    renderSet();
-  });
-}
-
 remainingOnly.addEventListener("change", updateVisibility);
 previewClose.addEventListener("click", () => previewDialog.close());
+for (const id of courseIds) {
+  courseButtons[id].addEventListener("click", () => {
+    if (id === activeCourse) return;
+    activeCourse = id;
+    reviewMode = false;
+    renderChecklist();
+  });
+}
 reviewToggle.addEventListener("click", () => {
   reviewMode = !reviewMode;
-  renderSet();
+  renderChecklist();
 });
 
-renderSet();
+renderChecklist();
+coursePicker.hidden = false;

@@ -86,26 +86,9 @@ h1 { margin: 0; font-size: clamp(2rem, 5vw, 3.5rem); letter-spacing: -.05em; lin
 .verse-art::after { rotate: 15deg; }
 .verse-art span { rotate: -15deg; }
 
-.workspace { display: grid; grid-template-columns: 13rem minmax(0, 1fr); gap: 1.25rem; padding-bottom: 3rem; }
-.sidebar h2 { margin: .15rem 0 .6rem; font-size: .9rem; }
-.set-options { display: grid; gap: .55rem; }
-.set-option {
-  display: grid;
-  width: 100%;
-  min-height: 3.75rem;
-  padding: .6rem .8rem;
-  color: inherit;
-  background: var(--surface);
-  border: 1px solid var(--line);
-  border-radius: .65rem;
-  text-align: left;
-}
-.set-option:hover { border-color: var(--muted); }
-.set-option[aria-pressed="true"] { border-color: #b38d66; background: #312436; }
-.set-option[aria-pressed="true"] .set-name { color: var(--accent); }
-.set-name { font-weight: 700; }
-.set-meta, .local-note, .group-note { color: var(--muted); font-size: .85rem; }
-.local-note { margin: .85rem 0 0; }
+.course-picker { display: flex; flex-wrap: wrap; gap: .5rem; margin-bottom: .75rem; }
+.checklist { padding-bottom: 3rem; }
+.group-note { color: var(--muted); font-size: .85rem; }
 .set-overview, .verse-group, .empty-state, .warning {
   border: 1px solid var(--line);
   border-radius: .85rem;
@@ -114,6 +97,7 @@ h1 { margin: 0; font-size: clamp(2rem, 5vw, 3.5rem); letter-spacing: -.05em; lin
 .set-overview { padding: clamp(.9rem, 3vw, 1.35rem); }
 .set-overview h2 { margin: 0; font-size: clamp(1.2rem, 3vw, 1.65rem); line-height: 1.25; }
 .set-overview p { margin: .45rem 0 1rem; color: var(--muted); font-size: .92rem; }
+.set-overview .local-note { margin: .85rem 0 0; font-size: .85rem; }
 .progress-label { display: flex; justify-content: space-between; flex-wrap: wrap; gap: .25rem .75rem; font-size: .85rem; }
 #progress-count { color: var(--teal); font-weight: 650; }
 progress {
@@ -224,8 +208,6 @@ input[type="checkbox"] { width: 1.15rem; height: 1.15rem; margin: 0; accent-colo
 }
 
 @media (max-width: 37rem) {
-  .workspace { grid-template-columns: minmax(0, 1fr); gap: 1rem; }
-  .set-options { grid-template-columns: repeat(auto-fit, minmax(8rem, 1fr)); }
   .intro { margin-block: 1rem; }
   .group-toggle, .verse-row { padding-inline: .75rem; }
   .header-caption { font-size: .72rem; }

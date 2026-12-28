@@ -1,16 +1,17 @@
 # GeetCode
 
-A Bhagavad-gita memorization checklist. Pick a set, open a verse on Vedabase, and mark it memorized when ready. Progress is saved in this browser without an account. Clearing site data removes it.
+A memorization tracker with two course checklists:
 
-Select a unit or chapter header to expand or collapse its verses. The first section opens by default, and each header shows progress even when closed. Open sections are remembered while switching sets on the same page.
+- **Bhakti Sastri:** 45 entries in five units, with cumulative Unit 5 review.
+- **Bhakti Vaibhav:** 75 entries from *Bhagavata Ratnamala*, grouped by Srimad Bhagavatam Cantos 1-6.
+
+Open a verse on Vedabase and mark it memorized when ready. Switching courses preserves progress in both. Progress stays in this browser without an account; clearing site data removes it.
+
+Select a unit or canto header to expand or collapse its verses. The first section opens by default, and each header shows progress even when closed.
 
 [Open GeetCode](https://ysshuklashreyank.github.io/geetcode/)
 
-- **Bhakti Sastri - Bhagavad-gita:** 35 verses from the Gita portion of the supplied syllabus. Not the full exam list.
-- **Full Bhakti Sastri:** 45 entries grouped into five units, with cumulative Unit 5 review.
-- **Starter Set:** Five shared verses for a short practice round.
-
-Previews fetch Sanskrit, transliteration, and English translation from the [Vedabase.cc API](https://vedabase.cc/en/api/) on demand. They label the original edition; Gita previews also link to the revised edition on Vedabase.io. No key or backend required. The four Nectar of Devotion references remain checkable, but link to the book rather than offering an unverified verse preview.
+Previews fetch Sanskrit, transliteration, and English translation from the [Vedabase.cc API](https://vedabase.cc/en/api/) on demand. They label the original edition; Gita previews also link to the revised edition on Vedabase.io. No key or backend required. The four Nectar of Devotion entries link to matching Caitanya-caritamrita passages. Three have previews; 1.2.255 is a quotation in the purport to Adi 7.92 and is link-only.
 
 ## Run locally
 

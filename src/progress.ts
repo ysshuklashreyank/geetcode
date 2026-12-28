@@ -1,8 +1,10 @@
-import { sets } from "./catalog.ts";
+import { courses } from "./catalog.ts";
 
 const STORAGE_KEY = "geetcode:memorized:v1";
 const VERSE_REF = /^[1-9]\d*\.[1-9]\d*$/;
-const syllabusRefs = new Set(sets.full.groups.flatMap(({ verses }) => verses.map(({ ref }) => ref)));
+const syllabusRefs = new Set(Object.values(courses).flatMap(({ groups }) =>
+  groups.flatMap(({ verses }) => verses.map(({ ref }) => ref)),
+));
 
 export function loadProgress(storage: Pick<Storage, "getItem">): Set<string> {
   const raw = storage.getItem(STORAGE_KEY);
