@@ -12,7 +12,7 @@ Use the eye icon to preview a verse or the external-link icon to open Vedabase i
 
 See overall progress beside the course title on desktop and below it on mobile. Select a unit, canto, or chapter header to expand or collapse its verses. The first section opens by default, and each header shows its own progress bar even when closed.
 
-Checklist rows show the first transliterated line beside the verse number as they come into view. Speaker headings are skipped, and link-only entries keep their reference alone.
+Checklist rows show the first transliterated line beside the verse number as they come into view. Speaker headings are skipped, and link-only entries keep their reference alone. Use **Hide first lines** to quiz yourself by reference, then **Show first lines** to bring the hints back. This setting applies across study lists until you reload and does not change verse previews or search.
 
 Use the bookmark icon to save a verse for review without changing whether it is memorized. Bookmarks stay in this browser and carry across lists that share the same verse. Turn on **Saved only** to show your bookmarks for the current course.
 

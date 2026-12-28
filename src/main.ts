@@ -48,6 +48,7 @@ const clearSearch = requireElement<HTMLButtonElement>("#clear-search");
 const searchStatus = requireElement("#search-status");
 const randomVerse = requireElement<HTMLButtonElement>("#random-verse");
 const randomStatus = requireElement("#random-status");
+const toggleVerseCues = requireElement<HTMLButtonElement>("#toggle-verse-cues");
 const verseGroups = requireElement("#verse-groups");
 const emptyState = requireElement("#empty-state");
 const storageWarning = requireElement("#storage-warning");
@@ -138,6 +139,7 @@ interface RenderedRow {
   row: HTMLLIElement;
   checkbox: HTMLInputElement;
   saveButton: HTMLButtonElement;
+  cue: HTMLSpanElement | undefined;
 }
 
 interface RenderedGroup {
@@ -441,6 +443,7 @@ function advancePractice(marked: boolean): void {
 const verseCues = new Map<Element, { ref: string; text: HTMLElement }>();
 const visibleCues = new Set<Element>();
 let loadingCues = 0;
+let showVerseCues = true;
 const cueObserver = new IntersectionObserver((entries) => {
   for (const { target, isIntersecting } of entries) {
     if (isIntersecting && verseCues.has(target)) visibleCues.add(target);
@@ -450,6 +453,7 @@ const cueObserver = new IntersectionObserver((entries) => {
 });
 
 function loadVisibleCues(): void {
+  if (!showVerseCues) return;
   for (const row of visibleCues) {
     if (loadingCues >= 4) break;
     visibleCues.delete(row);
@@ -468,6 +472,12 @@ function loadVisibleCues(): void {
       loadVisibleCues();
     });
   }
+}
+
+function updateCueVisibility(checkbox: HTMLInputElement, cue: HTMLSpanElement): void {
+  cue.hidden = !showVerseCues;
+  if (showVerseCues) checkbox.setAttribute("aria-describedby", cue.id);
+  else checkbox.removeAttribute("aria-describedby");
 }
 
 function renderChecklist(): void {
@@ -563,13 +573,14 @@ function renderChecklist(): void {
       const text = document.createElement("span");
       text.append(verseLabel);
       label.append(checkbox, text);
+      let cue: HTMLSpanElement | undefined;
       if (previewRef) {
-        const cue = document.createElement("span");
+        cue = document.createElement("span");
         cue.className = "verse-cue";
         cue.lang = "sa-Latn";
         cue.id = `${panel.id}-cue-${ref.replaceAll("/", "-")}`;
         text.append(" ", cue);
-        checkbox.setAttribute("aria-describedby", cue.id);
+        updateCueVisibility(checkbox, cue);
         verseCues.set(row, { ref: previewRef, text: cue });
       }
 
@@ -605,7 +616,7 @@ function renderChecklist(): void {
       row.append(label, actions);
       list.append(row);
 
-      const entry = { ref, row, checkbox, saveButton };
+      const entry = { ref, row, checkbox, saveButton, cue };
       checkbox.addEventListener("change", () => toggleVerse(entry));
       saveButton.addEventListener("click", () => toggleBookmark(entry));
       return entry;
@@ -642,6 +653,16 @@ randomVerse.addEventListener("click", () => {
   if (!pick) throw new Error("Cannot pick a random verse without a preview.");
   showVersePreview(pick.previewRef, pick.label, pick.url, pick.revisedUrl);
 });
+toggleVerseCues.addEventListener("click", () => {
+  showVerseCues = !showVerseCues;
+  toggleVerseCues.textContent = showVerseCues ? "Hide first lines" : "Show first lines";
+  for (const { rows } of renderedGroups) {
+    for (const { checkbox, cue } of rows) {
+      if (cue) updateCueVisibility(checkbox, cue);
+    }
+  }
+  loadVisibleCues();
+});
 previewClose.addEventListener("click", () => previewDialog.close());
 practiceReveal.addEventListener("click", () => {
   const verse = practice?.queue[0];
@@ -661,3 +682,4 @@ for (const id of courseIds) {
 
 renderChecklist();
 coursePicker.hidden = false;
+toggleVerseCues.hidden = false;
