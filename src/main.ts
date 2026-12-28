@@ -1,6 +1,7 @@
-import { sets, unitSevenReview } from "./catalog.ts";
+import { setIds, sets } from "./catalog.ts";
 import type { SetId } from "./catalog.ts";
 import { loadProgress, saveProgress } from "./progress.ts";
+import { loadVersePreview } from "./verse-preview.ts";
 
 function requireElement<T extends HTMLElement>(selector: string): T {
   const element = document.querySelector<T>(selector);
@@ -10,6 +11,7 @@ function requireElement<T extends HTMLElement>(selector: string): T {
 
 const setButtons = {
   bhakti: requireElement<HTMLButtonElement>("#bhakti-set"),
+  full: requireElement<HTMLButtonElement>("#full-set"),
   starter: requireElement<HTMLButtonElement>("#starter-set"),
 };
 const title = requireElement("#set-title");
@@ -21,6 +23,18 @@ const reviewToggle = requireElement<HTMLButtonElement>("#review-toggle");
 const verseGroups = requireElement("#verse-groups");
 const emptyState = requireElement("#empty-state");
 const storageWarning = requireElement("#storage-warning");
+const previewDialog = requireElement<HTMLDialogElement>("#verse-preview");
+const previewClose = requireElement<HTMLButtonElement>("#preview-close");
+const previewTitle = requireElement("#preview-title");
+const previewEdition = requireElement("#preview-edition");
+const previewStatus = requireElement("#preview-status");
+const previewContent = requireElement("#preview-content");
+const previewDevanagari = requireElement("#preview-devanagari");
+const previewTransliteration = requireElement("#preview-transliteration");
+const previewTranslation = requireElement("#preview-translation");
+const previewSource = requireElement<HTMLAnchorElement>("#preview-source");
+const previewRevised = requireElement<HTMLAnchorElement>("#preview-revised");
+let previewRequest = 0;
 
 let activeSet: SetId = "bhakti";
 let reviewMode = false;
@@ -107,17 +121,52 @@ function toggleVerse(entry: RenderedRow): void {
   }
 }
 
+async function showVersePreview(
+  ref: string,
+  label: string,
+  url: string,
+  revisedUrl?: string,
+): Promise<void> {
+  const request = ++previewRequest;
+  const isCurrent = () => previewDialog.open && request === previewRequest;
+  previewTitle.textContent = label;
+  previewEdition.textContent = revisedUrl ? "Original 1972 edition \u00b7 Vedabase.cc" : "Original edition \u00b7 Vedabase.cc";
+  previewSource.href = url;
+  previewRevised.hidden = !revisedUrl;
+  if (revisedUrl) previewRevised.href = revisedUrl;
+  else previewRevised.removeAttribute("href");
+  previewContent.hidden = true;
+  previewStatus.textContent = "Loading verse\u2026";
+  previewDialog.showModal();
+
+  try {
+    const preview = await loadVersePreview(ref);
+    if (!isCurrent()) return;
+    // SECURITY_NOTE: Render external text as text, never as HTML.
+    previewDevanagari.textContent = preview.devanagari;
+    previewTransliteration.textContent = preview.transliteration;
+    previewTranslation.textContent = preview.translation;
+    previewContent.hidden = false;
+    previewStatus.textContent = "Verse preview ready.";
+  } catch {
+    if (isCurrent()) {
+      previewStatus.textContent = "Could not load the preview. Use a source link below, or close and try again.";
+    }
+  }
+}
+
 function renderSet(): void {
   const set = sets[activeSet];
   title.textContent = set.title;
   description.textContent = set.description;
-  for (const id of ["bhakti", "starter"] as const) {
+  for (const id of setIds) {
     setButtons[id].setAttribute("aria-pressed", String(id === activeSet));
   }
-  reviewToggle.hidden = activeSet !== "bhakti";
+  reviewToggle.hidden = !set.review;
+  reviewToggle.textContent = set.reviewLabel ?? "";
   reviewToggle.setAttribute("aria-pressed", String(reviewMode));
 
-  const groups = reviewMode ? [unitSevenReview] : set.groups;
+  const groups = reviewMode && set.review ? [set.review] : set.groups;
   renderedGroups = groups.map(({ title: groupTitle, note, verses }) => {
     const section = document.createElement("section");
     section.className = "verse-group";
@@ -139,7 +188,7 @@ function renderSet(): void {
     const list = document.createElement("ul");
     list.className = "verse-list";
     list.setAttribute("role", "list");
-    const rows = verses.map(({ ref, url }) => {
+    const rows = verses.map(({ ref, label: verseLabel, url, previewRef, revisedUrl }) => {
       const row = document.createElement("li");
       row.className = "verse-row";
       const label = document.createElement("label");
@@ -147,9 +196,9 @@ function renderSet(): void {
       const checkbox = document.createElement("input");
       checkbox.type = "checkbox";
       checkbox.checked = memorized.has(ref);
-      checkbox.setAttribute("aria-label", `Verse ${ref} memorized`);
+      checkbox.setAttribute("aria-label", `Verse ${revisedUrl ? ref : verseLabel} memorized`);
       const text = document.createElement("span");
-      text.textContent = `BG ${ref}`;
+      text.textContent = verseLabel;
       label.append(checkbox, text);
 
       const link = document.createElement("a");
@@ -157,9 +206,24 @@ function renderSet(): void {
       link.href = url;
       link.target = "_blank";
       link.rel = "noopener noreferrer";
-      link.textContent = "Open on Vedabase";
-      link.setAttribute("aria-label", `Open on Vedabase: BG ${ref} (new tab)`);
-      row.append(label, link);
+      const linkLabel = previewRef ? "Open on Vedabase" : "Open book on Vedabase";
+      link.textContent = linkLabel;
+      link.setAttribute("aria-label", `${linkLabel}: ${verseLabel} (new tab)`);
+      if (previewRef) {
+        const actions = document.createElement("div");
+        actions.className = "verse-actions";
+        const preview = document.createElement("button");
+        preview.type = "button";
+        preview.className = "review-button";
+        preview.textContent = "Preview";
+        preview.setAttribute("aria-label", `Preview ${verseLabel}`);
+        preview.setAttribute("aria-haspopup", "dialog");
+        preview.addEventListener("click", () => void showVersePreview(previewRef, verseLabel, url, revisedUrl));
+        actions.append(preview, link);
+        row.append(label, actions);
+      } else {
+        row.append(label, link);
+      }
       list.append(row);
 
       const entry = { ref, row, checkbox };
@@ -176,7 +240,7 @@ function renderSet(): void {
   updateVisibility();
 }
 
-for (const id of ["bhakti", "starter"] as const) {
+for (const id of setIds) {
   setButtons[id].addEventListener("click", () => {
     if (id === activeSet) return;
     activeSet = id;
@@ -186,6 +250,7 @@ for (const id of ["bhakti", "starter"] as const) {
 }
 
 remainingOnly.addEventListener("change", updateVisibility);
+previewClose.addEventListener("click", () => previewDialog.close());
 reviewToggle.addEventListener("click", () => {
   reviewMode = !reviewMode;
   renderSet();

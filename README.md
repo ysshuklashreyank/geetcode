@@ -5,7 +5,10 @@ A Bhagavad-gita memorization checklist. Pick a set, open a verse on Vedabase, an
 [Open GeetCode](https://ysshuklashreyank.github.io/geetcode/)
 
 - **Bhakti Sastri - Bhagavad-gita:** 35 verses from the Gita portion of the supplied syllabus. Not the full exam list.
+- **Full Bhakti Sastri:** 45 entries grouped into five units, with cumulative Unit 5 review.
 - **Starter Set:** Five shared verses for a short practice round.
+
+Previews fetch Sanskrit, transliteration, and English translation from the [Vedabase.cc API](https://vedabase.cc/en/api/) on demand. They label the original edition; Gita previews also link to the revised edition on Vedabase.io. No key or backend required. The four Nectar of Devotion references remain checkable, but link to the book rather than offering an unverified verse preview.
 
 ## Run locally
 

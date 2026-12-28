@@ -24,8 +24,23 @@ Source: the syllabus image supplied in the planning chat, headed **Bhakti - sast
 | **Total** | | **35** |
 
 - **Unit 7 is cumulative.** Let learners review all 35 in-scope verses, including the six new ones. Earlier verses retain their existing progress and do not increase the set total.
-- **Full syllabus: 45 verses.** Unit 3 has eight references from *Nectar of Devotion* and *Nectar of Instruction*. Unit 5 has two from *Sri Isopanisad*. These ten are outside v1. Make this limitation visible on the set.
+- The original seven-unit image includes ten non-Gita entries that are excluded from this Gita-only set. The separate full set uses the newer five-unit grouping below.
 - The source calls for oral assessment at the end of each module. GeetCode tracks self-reported memorization; it does not grade recitation or certify exam readiness.
+
+## Full Bhakti Sastri
+
+Source: the later syllabus image supplied in chat. It lists the same 45 references in a different order and five units. The provider and version are not shown.
+
+| Unit | References in source order | New entries |
+| --- | --- | ---: |
+| 1 | Gita: 2.7, 2.44, 2.13, 2.20, 3.27, 4.2, 4.8, 4.9, 4.34, 5.22, 5.29, 6.47 | 12 |
+| 2 | Gita: 7.5, 7.14, 7.19, 8.5, 8.16, 9.2, 9.4, 9.14, 9.25, 9.26, 9.27, 9.29, 10.8, 10.10 | 14 |
+| 3 | Gita: 13.22, 13.23, 14.26, 15.15, 15.7, 18.54, 18.55, 18.65, 18.66 | 9 |
+| 4 | Nectar of Devotion: 1.1.11, 1.1.12, 1.2.234, 1.2.255 | 4 |
+| 5 | Sri Isopanisad Invocation and Mantra 1; Nectar of Instruction Texts 1-4 | 6 |
+| **Total** | | **45** |
+
+Unit 5 review covers all 45 entries. Keep the existing 35 Gita IDs so progress carries over. Use the original editions on Vedabase.cc for previews; link the four Nectar of Devotion entries to the book and direct learners to course materials for their exact text.
 
 ## Starter Set
 

@@ -1,5 +1,8 @@
+import { sets } from "./catalog.ts";
+
 const STORAGE_KEY = "geetcode:memorized:v1";
 const VERSE_REF = /^[1-9]\d*\.[1-9]\d*$/;
+const syllabusRefs = new Set(sets.full.groups.flatMap(({ verses }) => verses.map(({ ref }) => ref)));
 
 export function loadProgress(storage: Pick<Storage, "getItem">): Set<string> {
   const raw = storage.getItem(STORAGE_KEY);
@@ -8,7 +11,9 @@ export function loadProgress(storage: Pick<Storage, "getItem">): Set<string> {
   const parsed: unknown = JSON.parse(raw);
   if (
     !Array.isArray(parsed) ||
-    !parsed.every((ref): ref is string => typeof ref === "string" && VERSE_REF.test(ref))
+    !parsed.every((ref): ref is string =>
+      typeof ref === "string" && (VERSE_REF.test(ref) || syllabusRefs.has(ref)),
+    )
   ) {
     throw new Error("Unrecognized GeetCode progress data.");
   }

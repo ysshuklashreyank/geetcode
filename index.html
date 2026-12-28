@@ -10,7 +10,7 @@
     <meta name="referrer" content="strict-origin-when-cross-origin" />
     <meta
       http-equiv="Content-Security-Policy"
-      content="script-src 'self'; style-src 'self'; object-src 'none'; base-uri 'none'; form-action 'none'"
+      content="script-src 'self'; style-src 'self'; connect-src 'self' https://vedabase.cc; object-src 'none'; base-uri 'none'; form-action 'none'"
     />
     <title>GeetCode | Bhagavad-gita Memorization</title>
     <link rel="stylesheet" href="/src/styles.css" />
@@ -43,6 +43,10 @@
             <button type="button" class="set-option" id="bhakti-set" aria-pressed="true">
               <span class="set-name">Bhakti Sastri</span>
               <span class="set-meta">35 Gita verses</span>
+            </button>
+            <button type="button" class="set-option" id="full-set" aria-pressed="false">
+              <span class="set-name">Full Bhakti Sastri</span>
+              <span class="set-meta">45 entries</span>
             </button>
             <button type="button" class="set-option" id="starter-set" aria-pressed="false">
               <span class="set-name">Starter Set</span>
@@ -80,5 +84,26 @@
         </section>
       </div>
     </main>
+
+    <dialog id="verse-preview" aria-labelledby="preview-title" aria-describedby="preview-edition">
+      <header class="preview-header">
+        <h2 id="preview-title"></h2>
+        <button type="button" class="review-button" id="preview-close" autofocus>Close</button>
+      </header>
+      <p class="preview-edition" id="preview-edition"></p>
+      <p id="preview-status" role="status"></p>
+      <div id="preview-content" hidden>
+        <h3>Sanskrit</h3>
+        <p id="preview-devanagari" lang="sa-Deva"></p>
+        <h3>Transliteration</h3>
+        <p id="preview-transliteration" lang="sa-Latn"></p>
+        <h3>English translation</h3>
+        <p id="preview-translation"></p>
+      </div>
+      <footer class="preview-links">
+        <a id="preview-source" class="verse-link" target="_blank" rel="noopener noreferrer">Original on Vedabase.cc (new tab)</a>
+        <a id="preview-revised" class="verse-link" target="_blank" rel="noopener noreferrer" hidden>Revised edition on Vedabase.io (new tab)</a>
+      </footer>
+    </dialog>
   </body>
 </html>
