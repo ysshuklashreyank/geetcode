@@ -1,4 +1,5 @@
 type VerseRef = `${number}.${number}`;
+type GitaRef = VerseRef | `${VerseRef}-${number}`;
 type BhagavatamRef = `${number}.${VerseRef}` | `${number}.${VerseRef}-${number}`;
 
 interface Verse {
@@ -22,10 +23,10 @@ interface Course {
   groups: readonly VerseGroup[];
 }
 
-export const courseIds = ["sastri", "vaibhav"] as const;
+export const courseIds = ["sastri", "vaibhav", "ratnavali", "ratnavali2"] as const;
 export type CourseId = (typeof courseIds)[number];
 
-function gitaVerse(ref: VerseRef): Verse {
+function gitaVerse(ref: GitaRef): Verse {
   const previewRef = `bg/${ref.replace(".", "/")}`;
   return {
     ref,
@@ -111,6 +112,67 @@ const vaibhavCantos: readonly (readonly BhagavatamRef[])[] = [
   ],
 ];
 
+const ratnavaliLevel1Chapters: readonly (readonly GitaRef[])[] = [
+  ["1.1"],
+  [
+    "2.7", "2.12", "2.13", "2.14", "2.20", "2.22", "2.23", "2.27", "2.40",
+    "2.41", "2.44", "2.45", "2.47", "2.56", "2.59", "2.62", "2.63", "2.69",
+  ],
+  ["3.9", "3.13", "3.14", "3.21", "3.27", "3.37"],
+  ["4.1", "4.2", "4.3", "4.7", "4.8", "4.9", "4.11", "4.34"],
+  ["5.18", "5.22", "5.29"],
+  ["6.6", "6.17", "6.30", "6.34", "6.35", "6.47"],
+  ["7.3", "7.4", "7.7", "7.14", "7.15", "7.16", "7.19", "7.20", "7.24", "7.25", "7.26", "7.28"],
+  ["8.5", "8.6", "8.7", "8.15", "8.16"],
+  [
+    "9.2", "9.4", "9.10", "9.11", "9.13", "9.14", "9.22",
+    "9.25", "9.26", "9.27", "9.29", "9.30", "9.32", "9.34",
+  ],
+  ["10.8", "10.9", "10.10", "10.11", "10.12-13"],
+  ["11.54"],
+  ["12.6-7", "12.13-14"],
+  ["13.3", "13.22"],
+  ["14.4", "14.18", "14.26"],
+  ["15.6", "15.7", "15.15"],
+  ["16.23"],
+  ["17.15"],
+  ["18.54", "18.55", "18.61", "18.65", "18.66", "18.78"],
+];
+
+const ratnavaliLevel2Chapters: readonly (readonly GitaRef[])[] = [
+  ["1.29", "1.39", "1.40", "1.41"],
+  [
+    "2.11", "2.15", "2.16", "2.17", "2.18", "2.42-43",
+    "2.46", "2.54", "2.55", "2.61", "2.67", "2.70",
+  ],
+  ["3.5", "3.6", "3.22", "3.30", "3.31", "3.35", "3.36", "3.38", "3.39", "3.42"],
+  ["4.5", "4.6", "4.10", "4.13", "4.14", "4.16", "4.17"],
+  ["5.10"],
+  ["6.1", "6.5", "6.7", "6.26", "6.46"],
+  [
+    "7.1", "7.2", "7.5", "7.8", "7.9", "7.10", "7.11",
+    "7.12", "7.13", "7.17", "7.18", "7.23", "7.27",
+  ],
+  ["8.9", "8.14", "8.17", "8.18", "8.19", "8.20"],
+  ["9.1", "9.3", "9.12", "9.31"],
+  ["10.14", "10.41"],
+  ["11.33"],
+  ["12.1", "12.2", "12.5", "12.8", "12.9", "12.15", "12.16", "12.17", "12.18-19", "12.20"],
+  ["13.14", "13.23"],
+  ["14.27"],
+  ["15.1", "15.5", "15.14", "15.16", "15.17", "15.18", "15.19"],
+  ["16.7", "16.8", "16.9", "16.19", "16.20", "16.21"],
+  ["17.14", "17.16"],
+  ["18.5", "18.42", "18.68", "18.69", "18.73"],
+];
+
+function gitaChapterGroups(chapters: readonly (readonly GitaRef[])[]): VerseGroup[] {
+  return chapters.map((refs, index) => ({
+    title: `Chapter ${index + 1}`,
+    verses: refs.map(gitaVerse),
+  }));
+}
+
 export const courses: Readonly<Record<CourseId, Course>> = {
   sastri: {
     title: "Bhakti Sastri",
@@ -124,5 +186,15 @@ export const courses: Readonly<Record<CourseId, Course>> = {
       title: `Canto ${index + 1}`,
       verses: refs.map((ref) => bookVerse(`sb/${ref.replaceAll(".", "/")}`, `SB ${ref}`)),
     })),
+  },
+  ratnavali: {
+    title: "Bhagavad-gita Sloka Ratnavali - Level 1",
+    description: "100 verses in 97 entries, grouped by chapter.",
+    groups: gitaChapterGroups(ratnavaliLevel1Chapters),
+  },
+  ratnavali2: {
+    title: "Bhagavad-gita Sloka Ratnavali - Level 2",
+    description: "100 verses in 98 entries, grouped by chapter.",
+    groups: gitaChapterGroups(ratnavaliLevel2Chapters),
   },
 };

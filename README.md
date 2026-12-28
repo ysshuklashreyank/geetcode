@@ -1,13 +1,15 @@
 # GeetCode
 
-A memorization tracker with two course checklists:
+A memorization tracker with four study lists:
 
 - **Bhakti Sastri:** 45 entries in five units.
 - **Bhakti Vaibhav:** 75 entries from *Bhagavata Ratnamala*, grouped by Srimad Bhagavatam Cantos 1-6.
+- **Bhagavad-gita Sloka Ratnavali - Level 1:** 100 verses in 97 entries from the [VS Nectar list](https://vsnectar.web.app/sb/13_3), grouped by chapter.
+- **Bhagavad-gita Sloka Ratnavali - Level 2:** 100 verses in 98 entries from the [VS Nectar list](https://vsnectar.web.app/sb/13_5), grouped by chapter.
 
-Open a verse on Vedabase and mark it memorized when ready. Switching courses preserves progress in both. Progress stays in this browser without an account; clearing site data removes it.
+Open a verse on Vedabase and mark it memorized when ready. A Gita verse shared across study lists is marked in each list. Progress stays in this browser without an account; clearing site data removes it.
 
-Select a unit or canto header to expand or collapse its verses. The first section opens by default, and each header shows progress even when closed.
+Select a unit, canto, or chapter header to expand or collapse its verses. The first section opens by default, and each header shows progress even when closed.
 
 Use the header button to switch between light and dark mode. The choice is saved in this browser.
 

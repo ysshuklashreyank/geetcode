@@ -60,6 +60,51 @@ test("Bhakti Vaibhav progress round-trips without losing existing Bhakti Sastri 
   assert.deepEqual([...loadProgress(storage)], [...legacy, "sb/1/1/1", "sb/3/29/11-12"]);
 });
 
+test("Ratnavali Level 1 keeps 97 entries in chapter order and preserves verse pairs", () => {
+  const { groups } = courses.ratnavali;
+  assert.deepEqual(groups.map(({ verses }) => verses.length), [1, 18, 6, 8, 3, 6, 12, 5, 14, 5, 1, 2, 2, 3, 3, 1, 1, 6]);
+  const verses = groups.flatMap(({ verses }, index) => verses.map((verse) => {
+    assert.match(verse.ref, new RegExp(`^${index + 1}\\.\\d+(?:-\\d+)?$`));
+    return verse;
+  }));
+  assert.equal(new Set(verses.map(({ ref }) => ref)).size, 97);
+  const pairs = verses.filter(({ ref }) => ref.includes("-"));
+  assert.deepEqual(pairs.map(({ ref, previewRef, url, revisedUrl }) => [ref, previewRef, url, revisedUrl]), [
+    ["10.12-13", "bg/10/12-13", "https://vedabase.cc/bg/10/12-13/", "https://vedabase.io/en/library/bg/10/12-13/"],
+    ["12.6-7", "bg/12/6-7", "https://vedabase.cc/bg/12/6-7/", "https://vedabase.io/en/library/bg/12/6-7/"],
+    ["12.13-14", "bg/12/13-14", "https://vedabase.cc/bg/12/13-14/", "https://vedabase.io/en/library/bg/12/13-14/"],
+  ]);
+});
+
+test("Ratnavali Level 2 keeps its 98 entries and both combined verse links", () => {
+  const { groups } = courses.ratnavali2;
+  assert.deepEqual(groups.map(({ verses }) => verses.length), [4, 12, 10, 7, 1, 5, 13, 6, 4, 2, 1, 10, 2, 1, 7, 6, 2, 5]);
+  const verses = groups.flatMap(({ verses }) => verses);
+  assert.equal(new Set(verses.map(({ ref }) => ref)).size, 98);
+  const pairs = verses.filter(({ ref }) => ref.includes("-"));
+  assert.deepEqual(pairs.map(({ ref, previewRef, url, revisedUrl }) => [ref, previewRef, url, revisedUrl]), [
+    ["2.42-43", "bg/2/42-43", "https://vedabase.cc/bg/2/42-43/", "https://vedabase.io/en/library/bg/2/42-43/"],
+    ["12.18-19", "bg/12/18-19", "https://vedabase.cc/bg/12/18-19/", "https://vedabase.io/en/library/bg/12/18-19/"],
+  ]);
+});
+
+test("Both Ratnavali levels reuse Bhakti Sastri verse IDs and round-trip verse pairs", () => {
+  const legacy = ["2.13", "sb/1/1/1", "7.5"];
+  let saved = JSON.stringify(legacy);
+  const storage = {
+    getItem: () => saved,
+    setItem: (_key, value) => { saved = value; },
+  };
+  const progress = loadProgress(storage);
+  const level1Shared = courses.ratnavali.groups[1].verses.find(({ label }) => label === "BG 2.13");
+  const level2Shared = courses.ratnavali2.groups[6].verses.find(({ label }) => label === "BG 7.5");
+  assert.ok(level1Shared && progress.has(level1Shared.ref));
+  assert.ok(level2Shared && progress.has(level2Shared.ref));
+  progress.add("10.12-13").add("12.18-19");
+  saveProgress(storage, progress);
+  assert.deepEqual([...loadProgress(storage)], [...legacy, "10.12-13", "12.18-19"]);
+});
+
 test("progress reader rejects invalid saved data instead of treating it as empty", () => {
   for (const raw of ["{", "null", '["2.13", 3]', '["not a verse"]', '["sb/3/29/11"]']) {
     assert.throws(() => loadProgress({ getItem: () => raw }));

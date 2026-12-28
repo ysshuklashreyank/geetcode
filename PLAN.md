@@ -2,8 +2,8 @@
 
 ## Learner flow
 
-1. Start on **Bhakti Sastri** or switch to **Bhakti Vaibhav**.
-2. Browse verse references in collapsible syllabus units or cantos.
+1. Start on **Bhakti Sastri** or switch to **Bhakti Vaibhav** or a **Bhagavad-gita Sloka Ratnavali** level.
+2. Browse verse references in collapsible units, cantos, or chapters.
 3. Use **Open on Vedabase** to open the verse in a new tab without losing the checklist.
 4. Return and toggle **Memorized**. A learner should check it only when ready to recite both the Sanskrit and English translation.
 5. See `X of Y memorized` for the selected course. Use **Show remaining** to hide memorized entries.
@@ -52,6 +52,13 @@ Source: *Bhagavata Ratnamala: A Necklace of Nectar Verses*, Cantos 1-6, condense
 
 Keep SB 3.29.11-12 as one entry, as in the booklet. Link to the corresponding Vedabase.cc verses. Keep the PDF as local reference material; do not bundle it with the site.
 
+## Bhagavad-gita Sloka Ratnavali
+
+- [VS Nectar Level 1](https://vsnectar.web.app/sb/13_3): 100 verses in 97 entries. BG 10.12-13, 12.6-7, and 12.13-14 each count as one entry.
+- [VS Nectar Level 2](https://vsnectar.web.app/sb/13_5): 100 verses in 98 entries. BG 2.42-43 and 12.18-19 each count as one entry.
+
+Keep the source order within 18 chapters for each level. Use the existing Gita verse IDs so shared verses carry progress between lists.
+
 ## Stack and hosting
 
 - **Frontend:** Vite, vanilla TypeScript, plain CSS, and typed verse data.
@@ -63,5 +70,5 @@ Keep SB 3.29.11-12 as one entry, as in the booklet. Link to the corresponding Ve
 
 1. Record syllabus provider/version if available. All 35 Vedabase links were verified against their page titles during implementation.
 2. Build the static checklist and browser-local progress.
-3. Verify that opening Vedabase leaves the checklist available; marking and unmarking update progress for the selected course and survive reload; switching courses preserves both lists; and **Show remaining** hides completed entries. Check keyboard navigation and mobile layout.
+3. Verify that opening Vedabase leaves the checklist available; marking and unmarking update progress for the selected list and survive reload; switching lists preserves progress; and **Show remaining** hides completed entries. Check keyboard navigation and mobile layout.
 4. After deployment, smoke-test the live `/geetcode/` URL. Confirm that styles and scripts load from the project subpath and progress survives a reload there.

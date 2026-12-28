@@ -13,6 +13,8 @@ const coursePicker = requireElement(".course-picker");
 const courseButtons: Record<CourseId, HTMLButtonElement> = {
   sastri: requireElement<HTMLButtonElement>("#course-sastri"),
   vaibhav: requireElement<HTMLButtonElement>("#course-vaibhav"),
+  ratnavali: requireElement<HTMLButtonElement>("#course-ratnavali"),
+  ratnavali2: requireElement<HTMLButtonElement>("#course-ratnavali-2"),
 };
 const courseTitle = requireElement("#set-title");
 const courseDescription = requireElement("#set-description");

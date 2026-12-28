@@ -2,12 +2,12 @@
 
 GeetCode is a shloka memorization tracker inspired by the [NeetCode practice list](https://neetcode.io/practice/practice/neetcode150). Learners choose a course, open a verse on Vedabase, practice, then return to mark it memorized.
 
-Read [PLAN.md](./PLAN.md) before changing the product. It records both course sources and verification steps.
+Read [PLAN.md](./PLAN.md) before changing the product. It records list sources and verification steps.
 
 ## Current decisions
 
 - Start with a simple, mobile-friendly checklist, not a roadmap graph.
-- Default to **Bhakti Sastri** (45 entries in five units). Offer **Bhakti Vaibhav** as a separate checklist (75 entries in Cantos 1-6).
+- Default to **Bhakti Sastri** (45 entries in five units). Offer **Bhakti Vaibhav** (75 entries in Cantos 1-6) and **Bhagavad-gita Sloka Ratnavali** Levels 1 and 2 (97 and 98 entries by chapter) as separate checklists.
 - Link to Vedabase.cc and preview its attributed original editions on demand. Unit 4 uses matching Caitanya-caritamrita passages; 1.2.255 links to a purport and has no preview. Gita previews also link to the revised Vedabase.io edition.
 - Use Vite, vanilla TypeScript, and plain CSS. Deploy the static build to GitHub Pages from a public `geetcode` repository under the user's personal GitHub account.
 - Store progress by verse ID in browser `localStorage`, with no account or cross-device sync. Keep existing IDs so saved progress survives checklist updates.
