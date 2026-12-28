@@ -39,7 +39,7 @@ Only preview the first three. For 1.2.255, the API would preview the main verse 
 
 ## Bhakti Vaibhav
 
-Source: *Bhagavata Ratnamala: A Necklace of Nectar Verses*, Cantos 1-6, condensed for the Bhakti Vaibhava course and compiled by Gauranga Darshan Das. Keep references in booklet order, with these checklist totals:
+Source: [*Bhagavata Ratnamala: A Necklace of Nectar Verses*](./references/bhakti-vaibhav-shlokas.pdf), Cantos 1-6, condensed for the Bhakti Vaibhava course and compiled by Gauranga Darshan Das. Keep references in booklet order, with these checklist totals:
 
 | Canto | Entries |
 | --- | ---: |
@@ -51,7 +51,7 @@ Source: *Bhagavata Ratnamala: A Necklace of Nectar Verses*, Cantos 1-6, condense
 | 6 | 13 |
 | **Total** | **75** |
 
-Keep SB 3.29.11-12 as one entry, as in the booklet. Link to the corresponding Vedabase.cc verses. Keep the PDF as local reference material; do not bundle it with the site.
+Keep SB 3.29.11-12 as one entry, as in the booklet. Link to the corresponding Vedabase.cc verses. The PDF is a repository reference, not part of the site build.
 
 ## Bhakti Vedanta
 
