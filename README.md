@@ -2,6 +2,8 @@
 
 A Bhagavad-gita memorization checklist. Pick a set, open a verse on Vedabase, and mark it memorized when ready. Progress is saved in this browser without an account. Clearing site data removes it.
 
+Select a unit or chapter header to expand or collapse its verses. The first section opens by default, and each header shows progress even when closed. Open sections are remembered while switching sets on the same page.
+
 [Open GeetCode](https://ysshuklashreyank.github.io/geetcode/)
 
 - **Bhakti Sastri - Bhagavad-gita:** 35 verses from the Gita portion of the supplied syllabus. Not the full exam list.

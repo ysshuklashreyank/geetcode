@@ -61,11 +61,13 @@ interface RenderedRow {
 
 interface RenderedGroup {
   section: HTMLElement;
+  button: HTMLButtonElement;
   count: HTMLElement;
   rows: RenderedRow[];
 }
 
 let renderedGroups: RenderedGroup[] = [];
+const expandedGroups = new Map<string, boolean>();
 
 function updateProgress(): void {
   const verses = sets[activeSet].groups.flatMap((group) => group.verses);
@@ -115,9 +117,11 @@ function toggleVerse(entry: RenderedRow): void {
   if (moveFocus && row.hidden) {
     const rows = renderedGroups.flatMap((group) => group.rows);
     const index = rows.indexOf(entry);
-    const next = rows.slice(index + 1).find((candidate) => !candidate.row.hidden);
-    const previous = rows.slice(0, index).reverse().find((candidate) => !candidate.row.hidden);
-    (next?.checkbox ?? previous?.checkbox ?? remainingOnly).focus();
+    const isVisible = ({ row }: RenderedRow) => !row.closest("[hidden]");
+    const next = rows.slice(index + 1).find(isVisible);
+    const previous = rows.slice(0, index).reverse().find(isVisible);
+    const firstVisibleGroup = renderedGroups.find(({ section }) => !section.hidden);
+    (next?.checkbox ?? previous?.checkbox ?? firstVisibleGroup?.button ?? remainingOnly).focus();
   }
 }
 
@@ -167,22 +171,41 @@ function renderSet(): void {
   reviewToggle.setAttribute("aria-pressed", String(reviewMode));
 
   const groups = reviewMode && set.review ? [set.review] : set.groups;
-  renderedGroups = groups.map(({ title: groupTitle, note, verses }) => {
+  renderedGroups = groups.map(({ title: groupTitle, note, verses }, index) => {
     const section = document.createElement("section");
     section.className = "verse-group";
-    const header = document.createElement("div");
-    header.className = "group-header";
     const heading = document.createElement("h3");
-    heading.textContent = groupTitle;
+    heading.className = "group-heading";
+    const button = document.createElement("button");
+    button.type = "button";
+    button.className = "group-toggle";
+    const name = document.createElement("span");
+    name.textContent = groupTitle;
     const count = document.createElement("span");
     count.className = "group-count";
-    header.append(heading, count);
-    section.append(header);
+    button.append(name, count);
+    heading.append(button);
+
+    const panel = document.createElement("div");
+    panel.id = `group-${activeSet}-${reviewMode ? "review" : "units"}-${index}`;
+    button.setAttribute("aria-controls", panel.id);
+    let expanded = expandedGroups.get(panel.id) ?? index === 0;
+    function updateExpansion(): void {
+      button.setAttribute("aria-expanded", String(expanded));
+      panel.hidden = !expanded;
+    }
+    updateExpansion();
+    button.addEventListener("click", () => {
+      expanded = !expanded;
+      expandedGroups.set(panel.id, expanded);
+      updateExpansion();
+    });
+
     if (note) {
       const paragraph = document.createElement("p");
       paragraph.className = "group-note";
       paragraph.textContent = note;
-      section.append(paragraph);
+      panel.append(paragraph);
     }
 
     const list = document.createElement("ul");
@@ -231,8 +254,9 @@ function renderSet(): void {
       return entry;
     });
 
-    section.append(list);
-    return { section, count, rows };
+    panel.append(list);
+    section.append(heading, panel);
+    return { section, button, count, rows };
   });
 
   verseGroups.replaceChildren(...renderedGroups.map(({ section }) => section));
