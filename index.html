@@ -1,0 +1,84 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <meta
+      name="description"
+      content="Practice Bhagavad-gita verses and track what you have memorized."
+    />
+    <meta name="referrer" content="strict-origin-when-cross-origin" />
+    <meta
+      http-equiv="Content-Security-Policy"
+      content="script-src 'self'; style-src 'self'; object-src 'none'; base-uri 'none'; form-action 'none'"
+    />
+    <title>GeetCode | Bhagavad-gita Memorization</title>
+    <link rel="stylesheet" href="/src/styles.css" />
+    <script type="module" src="/src/main.ts"></script>
+  </head>
+  <body>
+    <header class="site-header">
+      <div class="shell header-inner">
+        <span class="brand"><span class="brand-mark" aria-hidden="true">G</span> GeetCode</span>
+        <span class="header-caption">Bhagavad-gita memorization</span>
+      </div>
+    </header>
+
+    <main class="shell">
+      <section class="intro" aria-labelledby="intro-title">
+        <div class="intro-copy">
+          <p class="eyebrow">The Bhagavad-gita</p>
+          <h1 id="intro-title">One verse at a time.</h1>
+          <p class="intro-description">
+            Pick a set, open a verse on Vedabase, and practice. Come back to mark it memorized.
+          </p>
+        </div>
+        <div class="verse-art" aria-hidden="true"><span></span></div>
+      </section>
+
+      <div class="workspace">
+        <aside class="sidebar" aria-labelledby="sets-title">
+          <h2 id="sets-title">Study sets</h2>
+          <div class="set-options" role="group" aria-labelledby="sets-title">
+            <button type="button" class="set-option" id="bhakti-set" aria-pressed="true">
+              <span class="set-name">Bhakti Sastri</span>
+              <span class="set-meta">35 Gita verses</span>
+            </button>
+            <button type="button" class="set-option" id="starter-set" aria-pressed="false">
+              <span class="set-name">Starter Set</span>
+              <span class="set-meta">5 Gita verses</span>
+            </button>
+          </div>
+          <p class="local-note">Progress stays in this browser. No sign-in needed.</p>
+        </aside>
+
+        <section class="checklist" aria-labelledby="set-title">
+          <div class="set-overview">
+            <h2 id="set-title">Bhakti Sastri &ndash; Bhagavad-gita</h2>
+            <p id="set-description"></p>
+            <div class="progress-label">
+              <label for="progress-bar">Your progress</label>
+              <span id="progress-count" role="status" aria-atomic="true"></span>
+            </div>
+            <progress id="progress-bar" value="0" max="35"></progress>
+          </div>
+          <div class="toolbar">
+            <label class="filter">
+              <input type="checkbox" id="remaining-only" />
+              Show remaining
+            </label>
+            <button type="button" id="review-toggle" class="review-button" aria-pressed="false">
+              Unit 7 review
+            </button>
+          </div>
+          <p id="storage-warning" class="warning" role="status" hidden></p>
+          <div id="verse-groups"></div>
+          <p id="empty-state" class="empty-state" role="status" hidden>
+            All verses in this set are memorized. Turn off Show remaining to see them again.
+          </p>
+          <noscript><p class="warning">Enable JavaScript to use the memorization checklist.</p></noscript>
+        </section>
+      </div>
+    </main>
+  </body>
+</html>
