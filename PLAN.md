@@ -23,7 +23,7 @@ Source: the five-unit syllabus image supplied in chat. The provider and version 
 | 5 | Sri Isopanisad Invocation and Mantra 1; Nectar of Instruction Texts 1-4 | 6 |
 | **Total** | | **45** |
 
-Unit 5 review covers all 45 entries. Keep all existing verse IDs so progress carries over. Use the original editions on Vedabase.cc for previews.
+Keep all existing verse IDs so progress carries over. Use the original editions on Vedabase.cc for previews.
 
 Unit 4 links match the numbered stanzas in the [GRETIL Sanskrit edition of Bhakti-rasamrita-sindhu](https://gretil.sub.uni-goettingen.de/gretil/corpustei/sa_rUpagosvAmin-haribhaktirasAmRtasindhu.xml) to Caitanya-caritamrita:
 
@@ -50,7 +50,7 @@ Source: *Bhagavata Ratnamala: A Necklace of Nectar Verses*, Cantos 1-6, condense
 | 6 | 13 |
 | **Total** | **75** |
 
-Keep SB 3.29.11-12 as one entry, as in the booklet. Link to the corresponding Vedabase.cc verses. Keep the PDF as local reference material; do not bundle it with the site. Unit 5 review belongs to Bhakti Sastri only.
+Keep SB 3.29.11-12 as one entry, as in the booklet. Link to the corresponding Vedabase.cc verses. Keep the PDF as local reference material; do not bundle it with the site.
 
 ## Stack and hosting
 
@@ -63,5 +63,5 @@ Keep SB 3.29.11-12 as one entry, as in the booklet. Link to the corresponding Ve
 
 1. Record syllabus provider/version if available. All 35 Vedabase links were verified against their page titles during implementation.
 2. Build the static checklist and browser-local progress.
-3. Verify that opening Vedabase leaves the checklist available; marking and unmarking update progress for the selected course and survive reload; switching courses preserves both lists; **Show remaining** hides completed entries; and cumulative review does not double-count. Check keyboard navigation and mobile layout.
+3. Verify that opening Vedabase leaves the checklist available; marking and unmarking update progress for the selected course and survive reload; switching courses preserves both lists; and **Show remaining** hides completed entries. Check keyboard navigation and mobile layout.
 4. After deployment, smoke-test the live `/geetcode/` URL. Confirm that styles and scripts load from the project subpath and progress survives a reload there.

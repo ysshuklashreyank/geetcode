@@ -8,6 +8,7 @@ function requireElement<T extends HTMLElement>(selector: string): T {
   return element;
 }
 
+const themeToggle = requireElement<HTMLButtonElement>("#theme-toggle");
 const coursePicker = requireElement(".course-picker");
 const courseButtons: Record<CourseId, HTMLButtonElement> = {
   sastri: requireElement<HTMLButtonElement>("#course-sastri"),
@@ -18,7 +19,6 @@ const courseDescription = requireElement("#set-description");
 const progressBar = requireElement<HTMLProgressElement>("#progress-bar");
 const progressCount = requireElement("#progress-count");
 const remainingOnly = requireElement<HTMLInputElement>("#remaining-only");
-const reviewToggle = requireElement<HTMLButtonElement>("#review-toggle");
 const verseGroups = requireElement("#verse-groups");
 const emptyState = requireElement("#empty-state");
 const storageWarning = requireElement("#storage-warning");
@@ -36,9 +36,37 @@ const previewRevised = requireElement<HTMLAnchorElement>("#preview-revised");
 let previewRequest = 0;
 
 let activeCourse: CourseId = "sastri";
-let reviewMode = false;
 let memorized = new Set<string>();
 let canSave = true;
+
+const themeKey = "geetcode:theme";
+let theme: "light" | "dark" = "dark";
+try {
+  const savedTheme = window.localStorage.getItem(themeKey);
+  if (savedTheme === "light" || savedTheme === "dark") theme = savedTheme;
+  else if (savedTheme !== null) console.warn("Unrecognized GeetCode theme preference.");
+} catch {
+  console.warn("Theme preference could not be read from this browser.");
+}
+
+function renderTheme(): void {
+  document.documentElement.dataset.theme = theme;
+  const next = theme === "dark" ? "Light" : "Dark";
+  themeToggle.textContent = `${next} mode`;
+  themeToggle.setAttribute("aria-label", `Switch to ${next.toLowerCase()} mode`);
+}
+
+themeToggle.addEventListener("click", () => {
+  theme = theme === "dark" ? "light" : "dark";
+  renderTheme();
+  try {
+    window.localStorage.setItem(themeKey, theme);
+  } catch {
+    console.warn("Theme preference could not be saved to this browser.");
+  }
+});
+renderTheme();
+themeToggle.hidden = false;
 
 function warnStorage(message: string): void {
   storageWarning.hidden = false;
@@ -159,17 +187,13 @@ async function showVersePreview(
 }
 
 function renderChecklist(): void {
-  const { title, description, groups, review } = courses[activeCourse];
+  const { title, description, groups } = courses[activeCourse];
   courseTitle.textContent = title;
   courseDescription.textContent = description;
   for (const id of courseIds) {
     courseButtons[id].setAttribute("aria-pressed", String(id === activeCourse));
   }
-  const activeReview = reviewMode ? review : undefined;
-  reviewToggle.hidden = !review;
-  reviewToggle.setAttribute("aria-pressed", String(Boolean(activeReview)));
-
-  renderedGroups = (activeReview ? [activeReview] : groups).map(({ title: groupTitle, note, verses }, index) => {
+  renderedGroups = groups.map(({ title: groupTitle, note, verses }, index) => {
     const section = document.createElement("section");
     section.className = "verse-group";
     const heading = document.createElement("h3");
@@ -185,7 +209,7 @@ function renderChecklist(): void {
     heading.append(button);
 
     const panel = document.createElement("div");
-    panel.id = `group-${activeCourse}-${activeReview ? "review" : "sections"}-${index}`;
+    panel.id = `group-${activeCourse}-sections-${index}`;
     button.setAttribute("aria-controls", panel.id);
     let expanded = expandedGroups.get(panel.id) ?? index === 0;
     function updateExpansion(): void {
@@ -268,14 +292,9 @@ for (const id of courseIds) {
   courseButtons[id].addEventListener("click", () => {
     if (id === activeCourse) return;
     activeCourse = id;
-    reviewMode = false;
     renderChecklist();
   });
 }
-reviewToggle.addEventListener("click", () => {
-  reviewMode = !reviewMode;
-  renderChecklist();
-});
 
 renderChecklist();
 coursePicker.hidden = false;

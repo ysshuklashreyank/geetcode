@@ -21,8 +21,8 @@ test("memorizing and unmarking a verse updates saved progress", () => {
   assert.deepEqual([...loadProgress(storage)], []);
 });
 
-test("Bhakti Sastri preserves unit order and all 45 cumulative entries", () => {
-  const { groups, review } = courses.sastri;
+test("Bhakti Sastri preserves unit order and all 45 entries", () => {
+  const { groups } = courses.sastri;
   const units = groups.map(({ verses }) => verses.map(({ ref }) => ref));
   assert.deepEqual(units, [
     ["2.7", "2.44", "2.13", "2.20", "3.27", "4.2", "4.8", "4.9", "4.34", "5.22", "5.29", "6.47"],
@@ -31,7 +31,6 @@ test("Bhakti Sastri preserves unit order and all 45 cumulative entries", () => {
     ["nod/1.1.11", "nod/1.1.12", "nod/1.2.234", "nod/1.2.255"],
     ["iso/0b", "iso/1", "noi/1", "noi/2", "noi/3", "noi/4"],
   ]);
-  assert.deepEqual(review?.verses.map(({ ref }) => ref), units.flat());
   assert.equal(new Set(units.flat()).size, 45);
 });
 

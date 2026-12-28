@@ -20,7 +20,6 @@ interface Course {
   title: string;
   description: string;
   groups: readonly VerseGroup[];
-  review?: VerseGroup;
 }
 
 export const courseIds = ["sastri", "vaibhav"] as const;
@@ -117,11 +116,6 @@ export const courses: Readonly<Record<CourseId, Course>> = {
     title: "Bhakti Sastri",
     description: "All 45 entries from the five-unit syllabus.",
     groups: sastriGroups,
-    review: {
-      title: "Unit 5 cumulative review",
-      note: "All 45 entries in syllabus order, including the six new entries.",
-      verses: sastriGroups.flatMap(({ verses }) => verses),
-    },
   },
   vaibhav: {
     title: "Bhakti Vaibhav",

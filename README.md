@@ -2,12 +2,14 @@
 
 A memorization tracker with two course checklists:
 
-- **Bhakti Sastri:** 45 entries in five units, with cumulative Unit 5 review.
+- **Bhakti Sastri:** 45 entries in five units.
 - **Bhakti Vaibhav:** 75 entries from *Bhagavata Ratnamala*, grouped by Srimad Bhagavatam Cantos 1-6.
 
 Open a verse on Vedabase and mark it memorized when ready. Switching courses preserves progress in both. Progress stays in this browser without an account; clearing site data removes it.
 
 Select a unit or canto header to expand or collapse its verses. The first section opens by default, and each header shows progress even when closed.
+
+Use the header button to switch between light and dark mode. The choice is saved in this browser.
 
 [Open GeetCode](https://ysshuklashreyank.github.io/geetcode/)
 
