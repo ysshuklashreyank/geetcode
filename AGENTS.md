@@ -15,3 +15,7 @@ Read [PLAN.md](./PLAN.md) before changing the product. It records list sources a
 **Status:** MVP deployed at [GeetCode](https://ysshuklashreyank.github.io/geetcode/). All 35 Vedabase links were checked against their verse page titles. Syllabus provider/version is still unverified.
 
 See [README.md](./README.md) for local commands and deployment setup.
+
+## Publishing changes
+
+For GeetCode, commit and push verified task changes to GitHub without waiting for a separate deploy request, unless asked to keep them local. Leave unrelated changes out. Pushes to `main` trigger GitHub Pages; verify the live site after product changes.
