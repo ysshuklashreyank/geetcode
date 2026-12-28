@@ -64,11 +64,21 @@
           <p class="local-note">Progress stays in this browser. No sign-in needed.</p>
         </div>
         <div class="toolbar">
+          <form id="verse-search" role="search" aria-label="Search current study list">
+            <label for="verse-query">Search verses</label>
+            <div class="search-controls">
+              <input id="verse-query" type="search" maxlength="200" placeholder="Verse number or words" />
+              <button type="submit" class="review-button">Search</button>
+              <button type="button" class="review-button" id="clear-search" hidden>Clear</button>
+            </div>
+          </form>
           <label class="filter">
             <input type="checkbox" id="remaining-only" />
             Show remaining
           </label>
+          <button type="button" class="review-button" id="random-verse">Random shloka</button>
         </div>
+        <p id="search-status" class="local-note" role="status" hidden></p>
         <p id="storage-warning" class="warning" role="status" hidden></p>
         <div id="verse-groups"></div>
         <p id="empty-state" class="empty-state" role="status" hidden>
@@ -84,7 +94,9 @@
         <button type="button" class="review-button" id="preview-close" autofocus>Close</button>
       </header>
       <p class="preview-edition" id="preview-edition"></p>
+      <p id="practice-step" class="preview-edition" hidden></p>
       <p id="preview-status" role="status"></p>
+      <p id="practice-storage-warning" class="warning" role="status" hidden></p>
       <div id="preview-content" hidden>
         <div class="preview-verse-text">
           <h3>Sanskrit</h3>
@@ -94,8 +106,17 @@
         </div>
         <h3>English translation</h3>
         <p id="preview-translation"></p>
+        <details id="preview-word-meanings" hidden>
+          <summary>Word meanings</summary>
+          <dl id="preview-glossary"></dl>
+        </details>
       </div>
-      <footer class="preview-links">
+      <div id="practice-actions" class="verse-actions" hidden>
+        <button type="button" class="review-button" id="practice-reveal">Reveal</button>
+        <button type="button" class="review-button" id="practice-memorized" hidden>Mark memorized</button>
+        <button type="button" class="review-button" id="practice-retry" hidden>Try again</button>
+      </div>
+      <footer id="preview-links" class="preview-links">
         <a id="preview-source" class="verse-link" target="_blank" rel="noopener noreferrer">Original on Vedabase.cc (new tab)</a>
         <a id="preview-revised" class="verse-link" target="_blank" rel="noopener noreferrer" hidden>Revised edition on Vedabase.io (new tab)</a>
       </footer>

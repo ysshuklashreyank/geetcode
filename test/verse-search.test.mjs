@@ -1,0 +1,46 @@
+import assert from "node:assert/strict";
+import test from "node:test";
+import { courses } from "../src/catalog.ts";
+import { isReferenceQuery, matchesVerseLabel, searchVerseText } from "../src/verse-search.ts";
+
+test("reference search distinguishes chapters and finds a verse within a grouped entry", () => {
+  const [chapter2, chapter12] = [courses.ratnavali2.groups[1], courses.ratnavali2.groups[11]];
+  assert.equal(isReferenceQuery("BG 2/43"), true);
+  assert.deepEqual(chapter2.verses.filter((verse) => matchesVerseLabel(verse, "BG 2/43")).map(({ ref }) => ref), ["2.42-43"]);
+  assert.equal(chapter12.verses.some((verse) => matchesVerseLabel(verse, "2")), false);
+  assert.equal(chapter2.verses.some((verse) => matchesVerseLabel(verse, "SB 2.43")), false);
+});
+
+test("text search finds translation and transliteration but excludes purport-only and off-list results", async (t) => {
+  const wanted = courses.ratnavali.groups[1].verses.filter(({ ref }) => ["2.7", "2.12", "2.13"].includes(ref));
+  t.mock.method(globalThis, "fetch", async (url) => {
+    const request = new URL(url);
+    if (request.pathname.endsWith("/search")) {
+      assert.equal(request.searchParams.get("book"), "bg");
+      assert.equal(request.searchParams.get("q"), "dehino");
+      return Response.json({
+        has_more: false,
+        results: [
+          { ref: "bg/2/7", snippet_translation: "<mark>dehino</mark>" },
+          { ref: "bg/2/12", snippet_translation: null },
+          { ref: "bg/2/13", snippet_translation: null },
+          { ref: "bg/18/1", snippet_translation: "<mark>dehino</mark>" },
+        ],
+      });
+    }
+    const ref = request.pathname.replace("/api/v1/verse/", "");
+    assert.ok(["bg/2/12", "bg/2/13"].includes(ref));
+    return Response.json({
+      ref,
+      lang: "en",
+      format: "markdown",
+      devanagari: "> Sample script",
+      verse_text: ref === "bg/2/13" ? "> dehino 'smin" : "> Another verse",
+      translation: "**Sample translation**",
+    });
+  });
+
+  const { matches, incomplete } = await searchVerseText("dehino", wanted, new AbortController().signal);
+  assert.deepEqual([...matches], ["2.7", "2.13"]);
+  assert.equal(incomplete, false);
+});

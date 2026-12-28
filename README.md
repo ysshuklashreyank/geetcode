@@ -11,11 +11,19 @@ Open a verse on Vedabase and mark it memorized when ready. A Gita verse shared a
 
 Select a unit, canto, or chapter header to expand or collapse its verses. The first section opens by default, and each header shows progress even when closed.
 
+Checklist rows show the first transliterated line beside the verse number as they come into view. Speaker headings are skipped, and link-only entries keep their reference alone.
+
+**Search verses** looks in the current list by reference or by words in the transliteration and English translation. Text searches use Vedabase.cc and may be partial for broad queries; link-only entries are searchable by label. **Random shloka** jumps to a verse matching the current search and **Show remaining** filters.
+
+Choose **Practice this section** to recite one verse at a time with the text hidden. **Reveal** shows the verse, **Mark memorized** saves it to the checklist, and **Try again** moves it to the end of the session. Practice respects **Show remaining** and skips link-only entries.
+
 Use the header button to switch between light and dark mode. The choice is saved in this browser.
 
 [Open GeetCode](https://ysshuklashreyank.github.io/geetcode/)
 
 Previews fetch Sanskrit, transliteration, and English translation from the [Vedabase.cc API](https://vedabase.cc/en/api/) on demand. They label the original edition; Gita previews also link to the revised edition on Vedabase.io. No key or backend required. The four Nectar of Devotion entries link to matching Caitanya-caritamrita passages. Three have previews; 1.2.255 is a quotation in the purport to Adi 7.92 and is link-only.
+
+Expand **Word meanings** below the English translation when Vedabase provides a word-by-word gloss. In Practice mode, it becomes available only after **Reveal**.
 
 ## Run locally
 

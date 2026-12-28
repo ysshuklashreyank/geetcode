@@ -2,7 +2,7 @@ type VerseRef = `${number}.${number}`;
 type GitaRef = VerseRef | `${VerseRef}-${number}`;
 type BhagavatamRef = `${number}.${VerseRef}` | `${number}.${VerseRef}-${number}`;
 
-interface Verse {
+export interface Verse {
   ref: string;
   label: string;
   url: string;
