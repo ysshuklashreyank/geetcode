@@ -175,7 +175,6 @@ input[type="checkbox"] { width: 1.15rem; height: 1.15rem; margin: 0; accent-colo
 .course-picker .review-button[aria-pressed="true"] { color: var(--accent); }
 .icon-button { display: grid; place-items: center; width: 2.75rem; padding: 0; }
 .icon-button svg { width: 1.15rem; height: 1.15rem; }
-#random-verse:disabled { opacity: .65; cursor: default; }
 
 .verse-group {
   --section-inset: 1rem;
@@ -312,7 +311,7 @@ input[type="checkbox"] { width: 1.15rem; height: 1.15rem; margin: 0; accent-colo
 }
 
 @media (max-width: 30rem) {
-  .toolbar-actions { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)) auto; width: 100%; }
+  .toolbar-actions { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); width: 100%; }
   .filter { align-self: stretch; padding-inline: .45rem; line-height: 1.2; }
   #toggle-verse-cues { grid-column: 1 / -1; }
   .verse-row { grid-template-columns: minmax(0, 1fr); gap: 0; }

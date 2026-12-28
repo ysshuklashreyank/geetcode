@@ -4,7 +4,7 @@
 
 1. Start on **Bhakti Sastri** or switch to **Bhakti Vaibhav**, **Bhakti Vedanta**, or a **Bhagavad-gita Sloka Ratnavali** level.
 2. Browse verse references in collapsible units, cantos, or chapters. Each section shows memorization progress above its checklist rows.
-3. Use the eye icon for an inline preview, the dice icon to preview a matching entry at random, or the external-link icon to open Vedabase in a new tab without losing the checklist.
+3. Use the eye icon for an inline preview or the external-link icon to open Vedabase in a new tab without losing the checklist.
 4. Return and toggle **Memorized**. A learner should check it only when ready to recite both the Sanskrit and English translation.
 5. See `X of Y memorized` for the selected course. Use **Show remaining** to hide memorized entries.
 6. Bookmark tricky verses without changing memorization progress. Use **Saved only** to review them in the checklist or Practice mode.

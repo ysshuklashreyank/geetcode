@@ -46,8 +46,6 @@ const searchInput = requireElement<HTMLInputElement>("#verse-query");
 const searchSubmit = requireElement<HTMLButtonElement>("#submit-search");
 const clearSearch = requireElement<HTMLButtonElement>("#clear-search");
 const searchStatus = requireElement("#search-status");
-const randomVerse = requireElement<HTMLButtonElement>("#random-verse");
-const randomStatus = requireElement("#random-status");
 const toggleVerseCues = requireElement<HTMLButtonElement>("#toggle-verse-cues");
 const verseGroups = requireElement("#verse-groups");
 const emptyState = requireElement("#empty-state");
@@ -172,12 +170,6 @@ function passesChecklistFilters(ref: string): boolean {
   return passesReviewFilters(ref) && (searchMatches === undefined || searchMatches.has(ref));
 }
 
-function randomCandidates(): PreviewableVerse[] {
-  return renderedGroups.flatMap(({ previewableVerses }) =>
-    previewableVerses.filter(({ ref }) => passesChecklistFilters(ref)),
-  );
-}
-
 function updateVisibility(): void {
   let visibleRows = 0;
   for (const { section, count, progress, rows, practiceButton, previewableVerses } of renderedGroups) {
@@ -206,9 +198,6 @@ function updateVisibility(): void {
     : searchMatches
       ? "No verses match the current filters."
       : "All entries are memorized. Turn off Show remaining to see them again.";
-  const hasPreview = randomCandidates().length > 0;
-  randomVerse.disabled = !hasPreview || activeSearch !== undefined;
-  randomStatus.hidden = hasPreview || visibleRows === 0 || activeSearch !== undefined;
 }
 
 function announceSearch(message: string): void {
@@ -646,13 +635,6 @@ searchForm.addEventListener("submit", (event) => {
   void submitVerseSearch();
 });
 searchSubmit.append(actionIcon("M16 16l5 5 M18 11a7 7 0 1 0-14 0 7 7 0 1 0 14 0Z"));
-randomVerse.append(actionIcon("M6 3h12a3 3 0 0 1 3 3v12a3 3 0 0 1-3 3H6a3 3 0 0 1-3-3V6a3 3 0 0 1 3-3Z M8 8h.01 M16 8h.01 M12 12h.01 M8 16h.01 M16 16h.01"));
-randomVerse.addEventListener("click", () => {
-  const eligible = randomCandidates();
-  const pick = eligible[Math.floor(Math.random() * eligible.length)];
-  if (!pick) throw new Error("Cannot pick a random verse without a preview.");
-  showVersePreview(pick.previewRef, pick.label, pick.url, pick.revisedUrl);
-});
 toggleVerseCues.addEventListener("click", () => {
   showVerseCues = !showVerseCues;
   toggleVerseCues.textContent = showVerseCues ? "Hide first lines" : "Show first lines";
