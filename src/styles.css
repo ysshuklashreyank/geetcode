@@ -85,7 +85,6 @@ button, input[type="checkbox"], label:has(input) { cursor: pointer; }
   margin: 0 0 .35rem;
   color: var(--accent);
   font-size: .75rem;
-  font-weight: 750;
   letter-spacing: .14em;
   text-transform: uppercase;
 }
@@ -97,8 +96,8 @@ h1 { margin: 0; font-size: clamp(2rem, 5vw, 3rem); letter-spacing: -.045em; line
   background: var(--surface);
 }
 .progress-card { padding: .8rem 1rem; }
-.progress-card label { display: block; color: var(--muted); font-size: .75rem; font-weight: 650; }
-#progress-count { display: block; font-size: 1.15rem; font-weight: 750; font-variant-numeric: tabular-nums; }
+.progress-card label { display: block; color: var(--muted); font-size: .75rem; }
+#progress-count { display: block; font-size: 1.15rem; font-weight: 600; font-variant-numeric: tabular-nums; }
 .local-note { color: var(--muted); font-size: .85rem; }
 .progress-card .local-note { margin: .4rem 0 0; font-size: .75rem; }
 .course-picker {
@@ -167,7 +166,7 @@ input[type="checkbox"] { width: 1.15rem; height: 1.15rem; margin: 0; accent-colo
   font-size: .85rem;
 }
 .review-button:hover, .review-button[aria-pressed="true"] { border-color: var(--highlight-border); background: var(--highlight); }
-.course-picker .review-button { border-color: transparent; background: transparent; color: var(--muted); font-weight: 650; }
+.course-picker .review-button { border-color: transparent; background: transparent; color: var(--muted); }
 .course-picker .review-button:hover, .course-picker .review-button[aria-pressed="true"] {
   border-color: var(--line);
   background: var(--highlight);
@@ -184,7 +183,7 @@ input[type="checkbox"] { width: 1.15rem; height: 1.15rem; margin: 0; accent-colo
   --row-actions-width: 8.95rem;
   margin-bottom: .75rem;
 }
-.group-heading { margin: 0; font-size: 1rem; }
+.group-heading { margin: 0; font-size: 1rem; font-weight: 600; }
 .group-toggle {
   display: grid;
   grid-template-columns: .55rem minmax(0, 1fr) auto;
@@ -213,7 +212,7 @@ input[type="checkbox"] { width: 1.15rem; height: 1.15rem; margin: 0; accent-colo
 .group-toggle[aria-expanded="true"]::before { transform: rotate(45deg); }
 .group-progress { display: grid; grid-template-columns: auto clamp(3rem, 16vw, 12rem); align-items: center; gap: .65rem; }
 .group-progress progress { margin: 0; height: .35rem; }
-.group-count { color: var(--muted); white-space: nowrap; font-size: .8rem; font-variant-numeric: tabular-nums; }
+.group-count { color: var(--muted); white-space: nowrap; font-size: .8rem; font-weight: 400; font-variant-numeric: tabular-nums; }
 .group-note { margin: 0 var(--section-inset) .65rem; }
 .practice-start { margin: 0 var(--section-inset) .6rem; }
 .verse-columns {
@@ -223,7 +222,6 @@ input[type="checkbox"] { width: 1.15rem; height: 1.15rem; margin: 0; accent-colo
   background: var(--highlight);
   color: var(--muted);
   font-size: .7rem;
-  font-weight: 650;
   letter-spacing: .04em;
   text-transform: uppercase;
 }
@@ -247,14 +245,12 @@ input[type="checkbox"] { width: 1.15rem; height: 1.15rem; margin: 0; accent-colo
   min-height: 2.75rem;
   padding-block: .2rem;
   font-size: .92rem;
-  font-weight: 650;
   overflow-wrap: anywhere;
 }
 .verse-label input { justify-self: center; }
 .verse-cue {
   color: var(--muted);
   font-size: .9rem;
-  font-weight: 400;
 }
 .verse-cue:empty { display: none; }
 .verse-row-actions { display: grid; grid-template-columns: repeat(3, 2.75rem); justify-content: end; gap: .35rem; }
@@ -290,10 +286,10 @@ input[type="checkbox"] { width: 1.15rem; height: 1.15rem; margin: 0; accent-colo
 .preview-header h2, #preview-content h3 { margin: 0; }
 .preview-edition, #preview-status { color: var(--muted); font-size: .9rem; }
 .preview-verse-text { text-align: center; }
-#preview-content h3 { font-size: .9rem; color: var(--accent); }
+#preview-content h3 { font-size: .9rem; font-weight: 400; color: var(--accent); }
 #preview-content p { margin: .25rem 0 1rem; white-space: pre-wrap; overflow-wrap: anywhere; }
 #preview-word-meanings { margin-bottom: 1rem; }
-#preview-word-meanings summary { cursor: pointer; color: var(--accent); font-weight: 650; }
+#preview-word-meanings summary { cursor: pointer; color: var(--accent); }
 #preview-glossary { margin: .5rem 0 0; overflow-wrap: anywhere; }
 #preview-glossary > div {
   display: grid;
@@ -302,7 +298,6 @@ input[type="checkbox"] { width: 1.15rem; height: 1.15rem; margin: 0; accent-colo
   padding-block: .35rem;
   border-bottom: 1px solid var(--line);
 }
-#preview-glossary dt { font-weight: 650; }
 #preview-glossary dd { margin: 0; }
 #practice-actions { margin-bottom: .65rem; }
 .preview-links { border-top: 1px solid var(--line); }
