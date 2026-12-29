@@ -35,7 +35,7 @@
           <label for="progress-bar">Your progress</label>
           <span id="progress-count" role="status" aria-atomic="true"></span>
           <progress id="progress-bar" value="0" max="45"></progress>
-          <button type="button" class="review-button" id="review-due" aria-haspopup="dialog" hidden>Review due</button>
+          <button type="button" class="review-button primary" id="review-due" aria-haspopup="dialog" hidden>Review due</button>
           <p class="local-note">Progress stays in this browser.</p>
         </div>
       </header>
@@ -96,6 +96,7 @@
       </header>
       <p class="preview-edition" id="preview-edition"></p>
       <p id="practice-step" class="preview-edition" hidden></p>
+      <progress id="practice-progress" aria-label="Practice progress" hidden></progress>
       <p id="preview-status" role="status"></p>
       <p id="practice-hint" class="practice-hint" lang="sa-Latn" hidden></p>
       <p id="practice-storage-warning" class="warning" role="status" hidden></p>
@@ -115,8 +116,8 @@
       </div>
       <div id="practice-actions" class="verse-actions" hidden>
         <button type="button" class="review-button" id="practice-hint-button" aria-keyshortcuts="H">Show first line</button>
-        <button type="button" class="review-button" id="practice-reveal" aria-keyshortcuts="Space">Reveal</button>
-        <button type="button" class="review-button" id="practice-memorized" aria-keyshortcuts="R" hidden>Mark memorized</button>
+        <button type="button" class="review-button primary" id="practice-reveal" aria-keyshortcuts="Space">Reveal</button>
+        <button type="button" class="review-button primary" id="practice-memorized" aria-keyshortcuts="R" hidden>Mark memorized</button>
         <button type="button" class="review-button" id="practice-retry" aria-keyshortcuts="F" hidden>Try again</button>
       </div>
       <p id="practice-keys" class="practice-keys" aria-hidden="true" hidden></p>
@@ -124,5 +125,10 @@
         <a id="preview-source" class="verse-link" target="_blank" rel="noopener noreferrer">Original on Vedabase.cc (new tab)</a>
       </footer>
     </dialog>
+
+    <div id="toast" class="toast" role="status" aria-live="polite">
+      <span id="toast-text"></span>
+      <button type="button" class="toast-undo" id="toast-undo" hidden>Undo</button>
+    </div>
   </body>
 </html>

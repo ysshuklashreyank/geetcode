@@ -1,3 +1,7 @@
+@import "@fontsource/noto-serif-devanagari/devanagari-400.css";
+@import "@fontsource/noto-serif/latin-400.css";
+@import "@fontsource/noto-serif/latin-ext-400.css";
+
 :root {
   color-scheme: dark;
   font-family: system-ui, sans-serif;
@@ -103,6 +107,7 @@ h1 { margin: 0; font-size: clamp(2rem, 5vw, 3rem); letter-spacing: -.045em; line
 #review-due { width: 100%; margin-top: .6rem; }
 #review-due[hidden] { display: none; }
 .course-picker {
+  position: relative;
   display: flex;
   flex-wrap: wrap;
   gap: .2rem;
@@ -128,7 +133,19 @@ progress::-webkit-progress-bar { background: var(--track); }
 progress::-webkit-progress-value { background: var(--teal); border-radius: inherit; }
 progress::-moz-progress-bar { background: var(--teal); border-radius: inherit; }
 
-.toolbar { display: flex; align-items: center; justify-content: space-between; flex-wrap: wrap; gap: .65rem; margin-bottom: 1rem; }
+.toolbar {
+  position: sticky;
+  top: 0;
+  z-index: 2;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  flex-wrap: wrap;
+  gap: .65rem;
+  padding-block: .5rem;
+  margin-bottom: .5rem;
+  background: var(--page);
+}
 #verse-search { flex: 1 1 18rem; min-width: 0; max-width: 23rem; font-size: .92rem; }
 .search-controls { display: flex; }
 #verse-query {
@@ -167,6 +184,8 @@ input[type="checkbox"] { width: 1.15rem; height: 1.15rem; margin: 0; accent-colo
   font-size: .85rem;
 }
 .review-button:hover, .review-button[aria-pressed="true"] { border-color: var(--highlight-border); background: var(--highlight); }
+.review-button.primary { border-color: var(--accent); background: var(--accent); color: var(--page); font-weight: 600; }
+.review-button.primary:hover { border-color: var(--text); background: var(--accent); filter: brightness(1.08); }
 .course-picker .review-button { border-color: transparent; background: transparent; color: var(--muted); }
 .course-picker .review-button:hover, .course-picker .review-button[aria-pressed="true"] {
   border-color: var(--line);
@@ -210,6 +229,9 @@ input[type="checkbox"] { width: 1.15rem; height: 1.15rem; margin: 0; accent-colo
   transform: rotate(-45deg);
 }
 .group-toggle[aria-expanded="true"]::before { transform: rotate(45deg); }
+.verse-group.complete { border-color: var(--teal); }
+.verse-group.complete .group-count { color: var(--teal); font-weight: 600; }
+.verse-group.complete .group-count::before { content: "\2713  "; }
 .group-progress { display: grid; grid-template-columns: auto clamp(3rem, 16vw, 12rem); align-items: center; gap: .65rem; }
 .group-progress progress { margin: 0; height: .35rem; }
 .group-count { color: var(--muted); white-space: nowrap; font-size: .8rem; font-weight: 400; font-variant-numeric: tabular-nums; }
@@ -252,7 +274,16 @@ input[type="checkbox"] { width: 1.15rem; height: 1.15rem; margin: 0; accent-colo
   color: var(--muted);
   font-size: .9rem;
 }
-.verse-cue:empty { display: none; }
+.verse-cue, .practice-hint, #preview-transliteration { font-family: "Noto Serif", Georgia, serif; }
+#preview-devanagari { font-family: "Noto Serif Devanagari", serif; font-size: 1.1rem; line-height: 1.8; }
+.verse-cue:empty {
+  display: inline-block;
+  width: min(14rem, 60%);
+  height: .8em;
+  border-radius: .3rem;
+  background: linear-gradient(90deg, var(--track) 25%, var(--highlight) 50%, var(--track) 75%) 0 0 / 200% 100%;
+  vertical-align: middle;
+}
 .due-badge {
   display: inline-block;
   padding: 0 .4rem;
@@ -297,7 +328,10 @@ input[type="checkbox"] { width: 1.15rem; height: 1.15rem; margin: 0; accent-colo
 .preview-header h2, #preview-content h3 { margin: 0; }
 .preview-edition, #preview-status { color: var(--muted); font-size: .9rem; }
 #preview-status:empty { display: none; }
-.practice-hint { text-align: center; font-size: 1.05rem; overflow-wrap: anywhere; }
+#verse-preview.practicing { width: min(40rem, calc(100% - 2rem)); }
+#practice-progress { width: 100%; height: .3rem; margin: 0 0 .75rem; }
+#verse-preview.practicing #preview-transliteration { font-size: 1.15rem; line-height: 1.7; }
+.practice-hint { text-align: center; font-size: 1.2rem; line-height: 1.6; overflow-wrap: anywhere; }
 .practice-keys { margin: .75rem 0 0; color: var(--muted); font-size: .75rem; text-align: center; }
 @media (hover: none), (pointer: coarse) { .practice-keys { display: none; } }
 .preview-verse-text { text-align: center; }
@@ -318,18 +352,75 @@ input[type="checkbox"] { width: 1.15rem; height: 1.15rem; margin: 0; accent-colo
 .preview-links { border-top: 1px solid var(--line); }
 .warning, .empty-state { padding: .85rem; margin: 0 0 .75rem; }
 .warning { color: var(--accent); }
+.toast {
+  position: fixed;
+  left: 50%;
+  bottom: 1rem;
+  z-index: 10;
+  display: flex;
+  align-items: center;
+  gap: .75rem;
+  max-width: calc(100% - 2rem);
+  padding: .5rem .5rem .5rem 1rem;
+  border-radius: .7rem;
+  background: var(--text);
+  color: var(--page);
+  font-size: .9rem;
+  box-shadow: 0 .5rem 1.5rem rgb(0 0 0 / 30%);
+  transform: translateX(-50%);
+  visibility: hidden;
+  opacity: 0;
+}
+.toast.open { visibility: visible; opacity: 1; }
+.toast-undo {
+  min-height: 2.5rem;
+  padding: .3rem .8rem;
+  border: 0;
+  border-radius: .45rem;
+  background: transparent;
+  color: inherit;
+  font-weight: 700;
+  text-decoration: underline;
+}
+.toast-undo:hover { background: rgb(128 128 128 / 20%); }
+.toast-undo:focus-visible { outline-color: var(--page); }
+
+@media (prefers-reduced-motion: no-preference) {
+  .review-button, .group-toggle, .verse-row, .verse-group { transition: background-color .15s, border-color .15s, color .15s; }
+  .group-toggle::before { transition: transform .2s; }
+  .verse-group > div:not([hidden]) { animation: panel-in .2s ease-out; }
+  #verse-preview[open] { animation: dialog-in .18s ease-out; }
+  #verse-preview[open]::backdrop { animation: fade-in .18s ease-out; }
+  .verse-row.just-done input { animation: check-pop .35s ease-out; }
+  .verse-cue:empty { animation: shimmer 1.2s linear infinite; }
+  .toast { transition: opacity .2s, transform .2s, visibility .2s; transform: translate(-50%, .5rem); }
+  .toast.open { transform: translateX(-50%); }
+}
+@keyframes panel-in { from { opacity: 0; transform: translateY(-.35rem); } }
+@keyframes dialog-in { from { opacity: 0; transform: scale(.96); } }
+@keyframes fade-in { from { opacity: 0; } }
+@keyframes check-pop { 50% { transform: scale(1.35); } }
+@keyframes shimmer { to { background-position: -200% 0; } }
 
 @media (max-width: 36rem) {
-  .set-overview { grid-template-columns: minmax(0, 1fr); }
+  .set-overview { grid-template-columns: minmax(0, 1fr); gap: .75rem; margin-block: 1rem .9rem; }
+  .eyebrow { display: none; }
+  h1 { font-size: 1.75rem; }
+  #set-description { margin-top: .35rem; font-size: .88rem; }
+  .progress-card { display: grid; grid-template-columns: 1fr auto; align-items: baseline; gap: 0 .5rem; padding: .6rem .85rem; }
+  .progress-card > progress, #review-due, .progress-card .local-note { grid-column: 1 / -1; }
+  .course-picker { flex-wrap: nowrap; width: auto; overflow-x: auto; scroll-snap-type: x proximity; scrollbar-width: none; margin-bottom: .75rem; }
+  .course-picker::-webkit-scrollbar { display: none; }
+  .course-picker .review-button { flex: none; scroll-snap-align: center; white-space: nowrap; }
   #verse-search { flex-basis: 100%; max-width: none; }
   .verse-group { --section-inset: .65rem; --status-column: 3rem; }
   .group-progress { grid-template-columns: auto; gap: .3rem; min-width: 2.75rem; text-align: right; }
 }
 
 @media (max-width: 30rem) {
-  .toolbar-actions { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); width: 100%; }
-  .filter { align-self: stretch; padding-inline: .45rem; line-height: 1.2; }
-  #toggle-verse-cues { grid-column: 1 / -1; }
+  .toolbar-actions { flex-wrap: nowrap; justify-content: flex-start; width: 100%; overflow-x: auto; scrollbar-width: none; }
+  .toolbar-actions::-webkit-scrollbar { display: none; }
+  .toolbar-actions > * { flex: none; white-space: nowrap; }
   .verse-row { grid-template-columns: minmax(0, 1fr); gap: 0; }
   .verse-columns { grid-template-columns: var(--status-column) minmax(0, 1fr); }
   .verse-columns > :last-child { display: none; }

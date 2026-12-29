@@ -8,7 +8,7 @@ A memorization tracker with five study lists:
 - **Bhagavad-gita Sloka Ratnavali - Level 1:** 100 verses in 97 entries from the [VS Nectar list](https://vsnectar.web.app/sb/13_3), grouped by chapter.
 - **Bhagavad-gita Sloka Ratnavali - Level 2:** 100 verses in 98 entries from the [VS Nectar list](https://vsnectar.web.app/sb/13_5), grouped by chapter.
 
-Use the eye icon to preview a verse or the external-link icon to open Vedabase in a new tab. Mark the verse memorized when ready. A Gita verse shared across study lists is marked in each list. Progress stays in this browser without an account; clearing site data removes it.
+Use the eye icon to preview a verse or the external-link icon to open Vedabase in a new tab. Mark the verse memorized when ready; a short notice lets you **Undo** a mistaken tick, and a section gets a check mark once every verse in it is memorized. A Gita verse shared across study lists is marked in each list. Progress stays in this browser without an account; clearing site data removes it.
 
 See overall progress beside the course title on desktop and below it on mobile. Select a unit, canto, or chapter header to expand or collapse its verses. The first section opens by default, and each header shows its own progress bar even when closed.
 

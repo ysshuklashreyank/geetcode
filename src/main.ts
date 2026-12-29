@@ -75,6 +75,11 @@ const practiceHintButton = requireElement<HTMLButtonElement>("#practice-hint-but
 const practiceMemorized = requireElement<HTMLButtonElement>("#practice-memorized");
 const practiceRetry = requireElement<HTMLButtonElement>("#practice-retry");
 const practiceKeys = requireElement("#practice-keys");
+const practiceProgress = requireElement<HTMLProgressElement>("#practice-progress");
+const toast = requireElement("#toast");
+const toastText = requireElement("#toast-text");
+const toastUndo = requireElement<HTMLButtonElement>("#toast-undo");
+const reducedMotion = window.matchMedia("(prefers-reduced-motion: reduce)");
 let previewRequest = 0;
 
 type PreviewableVerse = Verse & { previewRef: string };
@@ -82,6 +87,7 @@ let practice: {
   groupTitle: string;
   queue: PreviewableVerse[];
   total: number;
+  done: number;
   review: boolean;
   lapsed: Set<string>;
 } | undefined;
@@ -173,6 +179,7 @@ function dueVerses(): PreviewableVerse[] {
 
 interface RenderedRow {
   ref: string;
+  name: string;
   row: HTMLLIElement;
   checkbox: HTMLInputElement;
   saveButton: HTMLButtonElement;
@@ -181,6 +188,7 @@ interface RenderedRow {
 }
 
 interface RenderedGroup {
+  title: string;
   section: HTMLElement;
   button: HTMLButtonElement;
   count: HTMLElement;
@@ -231,6 +239,7 @@ function updateVisibility(): void {
 
     count.textContent = `${done} / ${rows.length}`;
     progress.value = done;
+    section.classList.toggle("complete", done === rows.length);
     practiceButton.hidden = !previewableVerses.some(({ ref }) => passesReviewFilters(ref));
     section.hidden = visible === 0;
     visibleRows += visible;
@@ -351,10 +360,54 @@ function setVerseMemorized(ref: string, checked: boolean): void {
   updateVisibility();
 }
 
+function isGroupComplete({ rows }: RenderedGroup): boolean {
+  return rows.every(({ ref }) => memorized.has(ref));
+}
+
+let toastTimer: number | undefined;
+let toastUndoAction: (() => void) | undefined;
+const toastDuration = 5000;
+
+function hideToast(): void {
+  window.clearTimeout(toastTimer);
+  toast.classList.remove("open");
+  toastUndoAction = undefined;
+}
+
+function showToast(message: string, undo?: () => void): void {
+  window.clearTimeout(toastTimer);
+  toastText.textContent = message;
+  toastUndoAction = undo;
+  toastUndo.hidden = !undo;
+  toast.classList.add("open");
+  toastTimer = window.setTimeout(hideToast, toastDuration);
+}
+
+function celebrate(row: HTMLElement): void {
+  if (reducedMotion.matches) return;
+  row.classList.remove("just-done");
+  void row.offsetWidth;
+  row.classList.add("just-done");
+}
+
 function toggleVerse(entry: RenderedRow): void {
-  const { ref, row, checkbox } = entry;
+  const { ref, row, checkbox, name } = entry;
   const moveFocus = document.activeElement === checkbox;
-  setVerseMemorized(ref, checkbox.checked);
+  const checked = checkbox.checked;
+  const previousReview = reviews.get(ref);
+  const group = renderedGroups.find(({ rows }) => rows.includes(entry));
+  const wasComplete = group !== undefined && isGroupComplete(group);
+  setVerseMemorized(ref, checked);
+  if (checked) celebrate(row);
+  const completed = group !== undefined && !wasComplete && isGroupComplete(group);
+  const message = checked ? `Marked ${name} memorized.` : `${name} unmarked.`;
+  showToast(completed ? `${message} ${group.title} complete!` : message, () => {
+    setVerseMemorized(ref, !checked);
+    if (previousReview) reviews.set(ref, previousReview);
+    else reviews.delete(ref);
+    persistReviews();
+    updateVisibility();
+  });
 
   if (moveFocus && row.hidden) focusAfterHiddenRow(entry, "checkbox", remainingOnly);
 }
@@ -449,6 +502,8 @@ async function revealPreview(ref: string): Promise<void> {
 function showVersePreview(ref: string, label: string, url: string, revisedUrl?: string): void {
   practice = undefined;
   practiceStep.hidden = true;
+  practiceProgress.hidden = true;
+  previewDialog.classList.remove("practicing");
   practiceKeys.hidden = true;
   practiceWarning.hidden = true;
   practiceActions.hidden = true;
@@ -463,6 +518,8 @@ function renderPracticeCard(): void {
   previewRequest += 1;
   const verse = practice.queue[0];
   practiceStep.textContent = verse ? `${practice.groupTitle} \u00b7 ${practice.queue.length} left` : practice.groupTitle;
+  practiceProgress.max = practice.total;
+  practiceProgress.value = practice.done;
   previewContent.hidden = true;
   previewEdition.hidden = true;
   previewLinks.hidden = true;
@@ -489,7 +546,9 @@ function renderPracticeCard(): void {
 
 function startPractice(groupTitle: string, queue: PreviewableVerse[], review = false): void {
   if (queue.length === 0) throw new Error("Cannot practice a section without previewable entries.");
-  practice = { groupTitle, queue, total: queue.length, review, lapsed: new Set() };
+  practice = { groupTitle, queue, total: queue.length, done: 0, review, lapsed: new Set() };
+  practiceProgress.hidden = false;
+  previewDialog.classList.add("practicing");
   practiceMemorized.textContent = review ? "Remembered" : "Mark memorized";
   practiceRetry.textContent = review ? "Forgot" : "Try again";
   practiceKeys.textContent = `Keys: Space reveal \u00b7 H first line \u00b7 R ${review ? "remembered" : "memorized"} \u00b7 F ${review ? "forgot" : "try again"}`;
@@ -509,6 +568,7 @@ function advancePractice(marked: boolean): void {
   if (!verse) return;
 
   if (marked) {
+    practice.done += 1;
     if (practice.review) {
       // A verse forgotten earlier in this session restarts at the shortest interval.
       scheduleReview(reviews, verse.ref, dayKey(new Date()), !practice.lapsed.has(verse.ref));
@@ -713,7 +773,7 @@ function renderChecklist(): void {
       row.append(label, actions);
       list.append(row);
 
-      const entry = { ref, row, checkbox, saveButton, cue, dueBadge };
+      const entry = { ref, name: verseLabel, row, checkbox, saveButton, cue, dueBadge };
       checkbox.addEventListener("change", () => toggleVerse(entry));
       saveButton.addEventListener("click", () => toggleBookmark(entry));
       return entry;
@@ -721,7 +781,7 @@ function renderChecklist(): void {
 
     panel.append(practiceButton, columns, list);
     section.append(heading, panel);
-    return { section, button, count, progress, rows, practiceButton, previewableVerses, open, restore };
+    return { title: groupTitle, section, button, count, progress, rows, practiceButton, previewableVerses, open, restore };
   });
 
   verseGroups.replaceChildren(...renderedGroups.map(({ section }) => section));
@@ -826,11 +886,26 @@ for (const id of courseIds) {
     if (id === activeCourse) return;
     searchInput.value = "";
     clearVerseSearch();
+    hideToast();
     activeCourse = id;
     renderChecklist();
     persistView();
+    scrollActiveCourseIntoView();
   });
 }
+
+function scrollActiveCourseIntoView(): void {
+  const button = courseButtons[activeCourse];
+  if (coursePicker.scrollWidth <= coursePicker.clientWidth) return;
+  const left = button.offsetLeft - (coursePicker.clientWidth - button.offsetWidth) / 2;
+  coursePicker.scrollTo({ left, behavior: reducedMotion.matches ? "auto" : "smooth" });
+}
+
+toastUndo.addEventListener("click", () => {
+  const undo = toastUndoAction;
+  hideToast();
+  undo?.();
+});
 
 try {
   const view = loadViewState(window.localStorage);
@@ -845,4 +920,5 @@ try {
 
 renderChecklist();
 coursePicker.hidden = false;
+scrollActiveCourseIntoView();
 toggleVerseCues.hidden = false;
