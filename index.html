@@ -114,11 +114,12 @@
         </details>
       </div>
       <div id="practice-actions" class="verse-actions" hidden>
-        <button type="button" class="review-button" id="practice-hint-button">Show first line</button>
-        <button type="button" class="review-button" id="practice-reveal">Reveal</button>
-        <button type="button" class="review-button" id="practice-memorized" hidden>Mark memorized</button>
-        <button type="button" class="review-button" id="practice-retry" hidden>Try again</button>
+        <button type="button" class="review-button" id="practice-hint-button" aria-keyshortcuts="H">Show first line</button>
+        <button type="button" class="review-button" id="practice-reveal" aria-keyshortcuts="Space">Reveal</button>
+        <button type="button" class="review-button" id="practice-memorized" aria-keyshortcuts="R" hidden>Mark memorized</button>
+        <button type="button" class="review-button" id="practice-retry" aria-keyshortcuts="F" hidden>Try again</button>
       </div>
+      <p id="practice-keys" class="practice-keys" aria-hidden="true" hidden></p>
       <footer id="preview-links" class="preview-links">
         <a id="preview-source" class="verse-link" target="_blank" rel="noopener noreferrer">Original on Vedabase.cc (new tab)</a>
       </footer>

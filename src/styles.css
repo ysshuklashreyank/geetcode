@@ -298,6 +298,8 @@ input[type="checkbox"] { width: 1.15rem; height: 1.15rem; margin: 0; accent-colo
 .preview-edition, #preview-status { color: var(--muted); font-size: .9rem; }
 #preview-status:empty { display: none; }
 .practice-hint { text-align: center; font-size: 1.05rem; overflow-wrap: anywhere; }
+.practice-keys { margin: .75rem 0 0; color: var(--muted); font-size: .75rem; text-align: center; }
+@media (hover: none), (pointer: coarse) { .practice-keys { display: none; } }
 .preview-verse-text { text-align: center; }
 #preview-content h3 { font-size: .9rem; font-weight: 400; color: var(--accent); }
 #preview-content p { margin: .25rem 0 1rem; white-space: pre-wrap; overflow-wrap: anywhere; }

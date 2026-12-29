@@ -74,6 +74,7 @@ const practiceHint = requireElement("#practice-hint");
 const practiceHintButton = requireElement<HTMLButtonElement>("#practice-hint-button");
 const practiceMemorized = requireElement<HTMLButtonElement>("#practice-memorized");
 const practiceRetry = requireElement<HTMLButtonElement>("#practice-retry");
+const practiceKeys = requireElement("#practice-keys");
 let previewRequest = 0;
 
 type PreviewableVerse = Verse & { previewRef: string };
@@ -448,6 +449,7 @@ async function revealPreview(ref: string): Promise<void> {
 function showVersePreview(ref: string, label: string, url: string, revisedUrl?: string): void {
   practice = undefined;
   practiceStep.hidden = true;
+  practiceKeys.hidden = true;
   practiceWarning.hidden = true;
   practiceActions.hidden = true;
   previewDialog.setAttribute("aria-describedby", "preview-edition");
@@ -490,6 +492,8 @@ function startPractice(groupTitle: string, queue: PreviewableVerse[], review = f
   practice = { groupTitle, queue, total: queue.length, review, lapsed: new Set() };
   practiceMemorized.textContent = review ? "Remembered" : "Mark memorized";
   practiceRetry.textContent = review ? "Forgot" : "Try again";
+  practiceKeys.textContent = `Keys: Space reveal \u00b7 H first line \u00b7 R ${review ? "remembered" : "memorized"} \u00b7 F ${review ? "forgot" : "try again"}`;
+  practiceKeys.hidden = false;
   practiceStep.hidden = false;
   practiceWarning.hidden = true;
   practiceActions.hidden = false;
@@ -799,6 +803,20 @@ practiceHintButton.addEventListener("click", async () => {
 });
 practiceMemorized.addEventListener("click", () => advancePractice(true));
 practiceRetry.addEventListener("click", () => advancePractice(false));
+const practiceShortcuts: Record<string, HTMLButtonElement> = {
+  " ": practiceReveal,
+  h: practiceHintButton,
+  r: practiceMemorized,
+  f: practiceRetry,
+};
+previewDialog.addEventListener("keydown", (event) => {
+  if (!practice || event.altKey || event.ctrlKey || event.metaKey || event.repeat) return;
+  const target = practiceShortcuts[event.key.toLowerCase()];
+  // Space on any other focused button keeps its native click.
+  if (!target || (event.key === " " && event.target instanceof HTMLButtonElement && event.target !== practiceReveal)) return;
+  event.preventDefault();
+  if (!target.hidden && !target.disabled) target.click();
+});
 reviewDueButton.addEventListener("click", () => {
   const queue = dueVerses();
   if (queue.length > 0) startPractice("Review due", queue, true);
