@@ -95,11 +95,16 @@ try {
   console.warn("Theme preference could not be read from this browser.");
 }
 
+const sunIcon = "M12 3v2 M12 19v2 M3 12h2 M19 12h2 M5.6 5.6 7 7 M17 17l1.4 1.4 M5.6 18.4 7 17 M17 7l1.4-1.4 M16 12a4 4 0 1 0-8 0 4 4 0 1 0 8 0Z";
+const moonIcon = "M20 14.5A8 8 0 1 1 9.5 4a6.5 6.5 0 0 0 10.5 10.5Z";
+
 function renderTheme(): void {
   document.documentElement.dataset.theme = theme;
-  const next = theme === "dark" ? "Light" : "Dark";
-  themeToggle.textContent = `${next} mode`;
-  themeToggle.setAttribute("aria-label", `Switch to ${next.toLowerCase()} mode`);
+  const next = theme === "dark" ? "light" : "dark";
+  const label = `Switch to ${next} mode`;
+  themeToggle.replaceChildren(actionIcon(next === "light" ? sunIcon : moonIcon));
+  themeToggle.title = label;
+  themeToggle.setAttribute("aria-label", label);
 }
 
 themeToggle.addEventListener("click", () => {

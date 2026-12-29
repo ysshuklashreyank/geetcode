@@ -22,7 +22,7 @@ Type in the search box to filter the current list as you go, by reference or by 
 
 Choose **Practice this section** to recite one verse at a time with the text hidden. **Show first line** gives the opening line as a hint, **Reveal** shows the verse, **Mark memorized** updates your progress without removing its bookmark, and **Try again** moves it to the end of the session. Practice respects **Show remaining** and **Saved only** and skips link-only entries.
 
-Use the header button to switch between light and dark mode. The choice is saved in this browser.
+Use the sun or moon icon in the header to switch between light and dark mode. The choice is saved in this browser.
 
 [Open GeetCode](https://ysshuklashreyank.github.io/geetcode/)
 
