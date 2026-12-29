@@ -83,3 +83,64 @@ test("word meanings keep phrases, punctuation, and diacritics without blocking t
   }
   assert.equal(warning.mock.callCount(), 1);
 });
+
+function memoryStorage(entries = []) {
+  const items = new Map(entries);
+  return {
+    items,
+    getItem: (key) => items.get(key) ?? null,
+    setItem: (key, value) => { items.set(key, String(value)); },
+    removeItem: (key) => { items.delete(key); },
+  };
+}
+
+function useStorage(t, storage) {
+  Object.defineProperty(globalThis, "localStorage", { value: storage, configurable: true, writable: true });
+  t.after(() => { delete globalThis.localStorage; });
+}
+
+test("fetched verses are saved in the browser and reused after a reload", async (t) => {
+  const storage = memoryStorage([["geetcode:verse:v1:bg/4/2", "{not json"]]);
+  useStorage(t, storage);
+  const fetchMock = t.mock.method(globalThis, "fetch", async (url) => {
+    const ref = new URL(url).pathname.replace("/api/v1/verse/", "");
+    return Response.json({
+      ref,
+      lang: "en",
+      format: "markdown",
+      devanagari: "> Sample script",
+      verse_text: "> Sample transliteration",
+      translation: "**Sample translation**",
+      synonyms: "*evam*\u2014thus.",
+    });
+  });
+
+  const firstVisit = await import("../src/verse-preview.ts?visit=1");
+  const preview = await firstVisit.loadVersePreview("bg/4/2");
+  assert.equal(fetchMock.mock.callCount(), 1, "a corrupt saved entry is replaced by a fresh fetch");
+  assert.deepEqual(JSON.parse(storage.items.get("geetcode:verse:v1:bg/4/2")), preview);
+
+  const nextVisit = await import("../src/verse-preview.ts?visit=2");
+  assert.deepEqual(await nextVisit.loadVersePreview("bg/4/2"), preview);
+  assert.equal(fetchMock.mock.callCount(), 1, "a saved verse loads without calling Vedabase");
+
+  storage.items.set("geetcode:verse:v1:bg/4/3", JSON.stringify({ ...preview, translation: "" }));
+  await nextVisit.loadVersePreview("bg/4/3");
+  assert.equal(fetchMock.mock.callCount(), 2, "an incomplete saved entry is fetched again");
+});
+
+test("previews still load when browser storage is blocked", async (t) => {
+  const blocked = () => { throw new Error("SecurityError"); };
+  useStorage(t, { getItem: blocked, setItem: blocked, removeItem: blocked });
+  t.mock.method(globalThis, "fetch", async () => Response.json({
+    ref: "bg/4/7",
+    lang: "en",
+    format: "markdown",
+    devanagari: "> Sample script",
+    verse_text: "> Sample transliteration",
+    translation: "**Sample translation**",
+  }));
+
+  const { loadVersePreview: load } = await import("../src/verse-preview.ts?visit=blocked");
+  assert.equal((await load("bg/4/7")).translation, "Sample translation");
+});

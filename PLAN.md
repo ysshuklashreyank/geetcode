@@ -11,6 +11,8 @@
 
 Store completion and bookmarks separately by stable verse ID. Both stay in the current browser; they do not sync across devices and can be lost when browser data is cleared. GeetCode tracks self-reported memorization; it does not grade recitation or certify exam readiness.
 
+Verse text comes from the Vedabase.cc API, which asks clients to store what they download. Save each validated verse in the learner's browser under `geetcode:verse:v1:<ref>` and reuse it on later visits. Do not bundle verse text or translations in the repository.
+
 ## Bhakti Sastri
 
 Source: the five-unit syllabus image supplied in chat. The provider and version are not shown.

@@ -24,7 +24,7 @@ Use the header button to switch between light and dark mode. The choice is saved
 
 [Open GeetCode](https://ysshuklashreyank.github.io/geetcode/)
 
-Previews fetch Sanskrit, transliteration, and English translation from the [Vedabase.cc API](https://vedabase.cc/en/api/) on demand. They label the original edition; Gita previews also link to the revised edition on Vedabase.io. No key or backend required. The four Nectar of Devotion entries link to matching Caitanya-caritamrita passages. Three have previews; 1.2.255 is a quotation in the purport to Adi 7.92 and is link-only.
+Previews fetch Sanskrit, transliteration, and English translation from the [Vedabase.cc API](https://vedabase.cc/en/api/) on demand. They label the original edition; Gita previews also link to the revised edition on Vedabase.io. No key or backend required. Each verse is saved in this browser after its first download, so later visits reuse it without calling Vedabase.cc. Clearing site data removes saved verses along with progress. The four Nectar of Devotion entries link to matching Caitanya-caritamrita passages. Three have previews; 1.2.255 is a quotation in the purport to Adi 7.92 and is link-only.
 
 In Bhakti Vedanta, Canto 10 from Chapter 14 onward and Cantos 11-12 open on Vedabase.io without an inline preview. SB 8.3.20 and 9.4.18 are also link-only because Vedabase combines them with later verses; only the named verse counts toward progress.
 

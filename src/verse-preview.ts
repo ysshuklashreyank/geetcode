@@ -11,17 +11,75 @@ interface VersePreview {
 }
 
 const previews = new Map<string, Promise<VersePreview>>();
+const storedVersePrefix = "geetcode:verse:v1:";
 
 export function firstVerseLine(transliteration: string): string {
   const lines = transliteration.split(/\r?\n/).map((line) => line.trim()).filter(Boolean);
   return lines.find((line) => !/\buv[āa]ca[\s:।॥—–.-]*$/iu.test(line)) ?? lines[0] ?? "";
 }
 
+function browserStorage(): Storage | undefined {
+  try {
+    return globalThis.localStorage ?? undefined;
+  } catch {
+    return undefined;
+  }
+}
+
+function isStoredPreview(value: unknown): value is VersePreview {
+  if (typeof value !== "object" || value === null) return false;
+  const { devanagari, transliteration, translation, wordMeanings } = value as Record<string, unknown>;
+  return [devanagari, transliteration, translation].every((text) => typeof text === "string" && text.trim() !== "") &&
+    Array.isArray(wordMeanings) &&
+    wordMeanings.every((entry: unknown) =>
+      typeof entry === "object" && entry !== null &&
+      typeof (entry as WordMeaning).term === "string" && typeof (entry as WordMeaning).meaning === "string",
+    );
+}
+
+function readStoredPreview(ref: string): VersePreview | undefined {
+  const storage = browserStorage();
+  if (!storage) return undefined;
+  const key = storedVersePrefix + ref;
+  try {
+    const raw = storage.getItem(key);
+    if (raw === null) return undefined;
+    const value: unknown = JSON.parse(raw);
+    if (isStoredPreview(value)) return value;
+  } catch {
+    // Unreadable or corrupt entries fall through to removal and a fresh fetch.
+  }
+  try {
+    storage.removeItem(key);
+  } catch {
+    // Storage is unavailable; the verse is fetched again.
+  }
+  return undefined;
+}
+
+function storePreview(ref: string, preview: VersePreview): void {
+  try {
+    browserStorage()?.setItem(storedVersePrefix + ref, JSON.stringify(preview));
+  } catch {
+    // Storage full or blocked; previews still work from the network.
+  }
+}
+
 export function loadVersePreview(ref: string): Promise<VersePreview> {
   const cached = previews.get(ref);
   if (cached) return cached;
 
-  const pending = fetchVersePreview(ref).catch((error: unknown) => {
+  const stored = readStoredPreview(ref);
+  if (stored) {
+    const ready = Promise.resolve(stored);
+    previews.set(ref, ready);
+    return ready;
+  }
+
+  const pending = fetchVersePreview(ref).then((preview) => {
+    storePreview(ref, preview);
+    return preview;
+  }, (error: unknown) => {
     previews.delete(ref);
     throw error;
   });
