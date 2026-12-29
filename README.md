@@ -36,6 +36,8 @@ In Bhakti Vedanta, Canto 10 from Chapter 14 onward and Cantos 11-12 open on Veda
 
 Expand **Word meanings** below the English translation when Vedabase provides a word-by-word gloss. In Practice mode, it becomes available only after **Reveal**.
 
+All 97 Sloka Ratnavali Level 1 verses have a recitation recorded for GeetCode. Choose **Listen** in the preview; in Practice mode it appears after **Reveal**, and P plays or pauses it. The same recording plays wherever that Gita verse appears in another list. Files are in `public/audio/ratnavali/<ref>.mp3` (for example `10.12-13.mp3`), so a re-recording replaces a file of the same name. They were cleaned with ffmpeg (high-pass at 70 Hz, light denoise, short fade-in and fade-out, peak limit) and saved as 48 kbps mono MP3, which plays in every major browser.
+
 ## Run locally
 
 Use Node.js 24 and npm.

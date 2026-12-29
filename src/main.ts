@@ -1,4 +1,4 @@
-import { courseIds, courses, type CourseId, type Verse } from "./catalog.ts";
+import { audioUrl, courseIds, courses, type CourseId, type Verse } from "./catalog.ts";
 import { loadProgress, loadSavedVerses, saveProgress, saveSavedVerses } from "./progress.ts";
 import { dayKey, isReviewDue, loadReviews, saveReviews, scheduleReview, type ReviewEntry } from "./review.ts";
 import { dueSummary, loadStats, mostForgotten, saveStats, weeklyMemorized, type Stats } from "./stats.ts";
@@ -78,6 +78,8 @@ const practiceMemorized = requireElement<HTMLButtonElement>("#practice-memorized
 const practiceRetry = requireElement<HTMLButtonElement>("#practice-retry");
 const practiceKeys = requireElement("#practice-keys");
 const practiceProgress = requireElement<HTMLProgressElement>("#practice-progress");
+const previewListen = requireElement<HTMLButtonElement>("#preview-listen");
+const previewAudio = requireElement<HTMLAudioElement>("#preview-audio");
 const toast = requireElement("#toast");
 const toastText = requireElement("#toast-text");
 const toastUndo = requireElement<HTMLButtonElement>("#toast-undo");
@@ -540,6 +542,28 @@ function focusAfterHiddenRow(entry: RenderedRow, control: "checkbox" | "saveButt
   (next?.[control] ?? previous?.[control] ?? firstVisibleGroup?.button ?? fallback).focus();
 }
 
+const playIcon = "M7 4v16l13-8Z";
+const pauseIcon = "M7 4v16 M17 4v16";
+
+function renderListen(): void {
+  const playing = !previewAudio.paused;
+  previewListen.replaceChildren(actionIcon(playing ? pauseIcon : playIcon), playing ? "Pause" : "Listen");
+  previewListen.setAttribute("aria-pressed", String(playing));
+}
+
+function stopAudio(): void {
+  previewAudio.pause();
+  previewAudio.removeAttribute("src");
+  previewAudio.load();
+  previewListen.hidden = true;
+  renderListen();
+}
+
+function setPreviewAudio(src: string | undefined): void {
+  stopAudio();
+  if (src) previewAudio.src = src;
+}
+
 function setPreviewVerse(label: string, url: string, revisedUrl?: string): void {
   previewTitle.textContent = label;
   previewEdition.textContent = revisedUrl ? "Original 1972 edition \u00b7 Vedabase.cc" : "Original edition \u00b7 Vedabase.cc";
@@ -583,6 +607,7 @@ async function revealPreview(ref: string): Promise<void> {
       practiceReveal.hidden = true;
       practiceMemorized.hidden = false;
       practiceRetry.hidden = false;
+      previewListen.hidden = !previewAudio.getAttribute("src");
       practiceMemorized.focus();
     }
   } catch {
@@ -599,7 +624,7 @@ async function revealPreview(ref: string): Promise<void> {
   }
 }
 
-function showVersePreview(ref: string, label: string, url: string, revisedUrl?: string): void {
+function showVersePreview(ref: string, label: string, url: string, revisedUrl?: string, audio?: string): void {
   practice = undefined;
   practiceStep.hidden = true;
   practiceProgress.hidden = true;
@@ -609,6 +634,8 @@ function showVersePreview(ref: string, label: string, url: string, revisedUrl?: 
   practiceActions.hidden = true;
   previewDialog.setAttribute("aria-describedby", "preview-edition");
   setPreviewVerse(label, url, revisedUrl);
+  setPreviewAudio(audio);
+  previewListen.hidden = !audio;
   previewDialog.showModal();
   void revealPreview(ref);
 }
@@ -616,6 +643,7 @@ function showVersePreview(ref: string, label: string, url: string, revisedUrl?: 
 function renderPracticeCard(): void {
   if (!practice) return;
   previewRequest += 1;
+  stopAudio();
   const verse = practice.queue[0];
   practiceStep.textContent = verse ? `${practice.groupTitle} \u00b7 ${practice.queue.length} left` : practice.groupTitle;
   practiceProgress.max = practice.total;
@@ -634,6 +662,8 @@ function renderPracticeCard(): void {
 
   if (verse) {
     setPreviewVerse(verse.label, verse.url, verse.revisedUrl);
+    // Recordings stay hidden until Reveal so they can't give the verse away.
+    setPreviewAudio(audioUrl(verse));
     previewStatus.textContent = "Recite from memory, then reveal to check.";
     practiceReveal.focus();
   } else {
@@ -651,7 +681,8 @@ function startPractice(groupTitle: string, queue: PreviewableVerse[], review = f
   previewDialog.classList.add("practicing");
   practiceMemorized.textContent = review ? "Remembered" : "Mark memorized";
   practiceRetry.textContent = review ? "Forgot" : "Try again";
-  practiceKeys.textContent = `Keys: Space reveal \u00b7 H first line \u00b7 R ${review ? "remembered" : "memorized"} \u00b7 F ${review ? "forgot" : "try again"}`;
+  const listenKey = queue.some((verse) => audioUrl(verse)) ? " \u00b7 P listen" : "";
+  practiceKeys.textContent = `Keys: Space reveal \u00b7 H first line \u00b7 R ${review ? "remembered" : "memorized"} \u00b7 F ${review ? "forgot" : "try again"}${listenKey}`;
   practiceKeys.hidden = false;
   practiceStep.hidden = false;
   practiceWarning.hidden = true;
@@ -871,7 +902,8 @@ function renderChecklist(): void {
         preview.setAttribute("aria-label", `Preview ${verseLabel}`);
         preview.setAttribute("aria-haspopup", "dialog");
         preview.append(actionIcon("M2 12Q12 -2 22 12Q12 26 2 12Z M15 12a3 3 0 1 0-6 0 3 3 0 1 0 6 0Z"));
-        preview.addEventListener("click", () => showVersePreview(previewRef, verseLabel, url, revisedUrl));
+        const audio = audioUrl({ ref, revisedUrl });
+        preview.addEventListener("click", () => showVersePreview(previewRef, verseLabel, url, revisedUrl, audio));
         actions.append(preview);
       }
       actions.append(link);
@@ -943,6 +975,17 @@ toggleVerseCues.addEventListener("click", () => {
   persistView();
 });
 previewClose.addEventListener("click", () => previewDialog.close());
+previewDialog.addEventListener("close", stopAudio);
+previewListen.addEventListener("click", () => {
+  if (!previewAudio.paused) {
+    previewAudio.pause();
+    return;
+  }
+  previewAudio.play().catch(() => {
+    if (previewDialog.open) previewStatus.textContent = "Could not play the recording.";
+  });
+});
+for (const type of ["play", "pause", "ended"]) previewAudio.addEventListener(type, renderListen);
 practiceReveal.addEventListener("click", () => {
   const verse = practice?.queue[0];
   if (verse) void revealPreview(verse.previewRef);
@@ -974,6 +1017,7 @@ const practiceShortcuts: Record<string, HTMLButtonElement> = {
   h: practiceHintButton,
   r: practiceMemorized,
   f: practiceRetry,
+  p: previewListen,
 };
 previewDialog.addEventListener("keydown", (event) => {
   if (!practice || event.altKey || event.ctrlKey || event.metaKey || event.repeat) return;

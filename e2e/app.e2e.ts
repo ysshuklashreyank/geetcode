@@ -91,6 +91,27 @@ test("heat map click opens the section and focuses the verse", async ({ page }) 
   await expect(page.getByRole("checkbox", { name: "Verse 7.5 memorized" })).toBeFocused();
 });
 
+test("recordings play in previews and stay hidden in practice until Reveal", async ({ page, request }) => {
+  await page.goto("./");
+  const dialog = page.getByRole("dialog");
+  await page.getByRole("button", { name: "Preview BG 2.13" }).click();
+  const listen = dialog.getByRole("button", { name: "Listen" });
+  await expect(listen).toBeVisible();
+  const src = await page.locator("#preview-audio").getAttribute("src");
+  expect(src).toBe("audio/ratnavali/2.13.mp3");
+  const audio = await request.get(src ?? "");
+  expect(audio.ok()).toBe(true);
+  expect((await audio.body()).length).toBeGreaterThan(10_000);
+  await dialog.getByRole("button", { name: "Close" }).click();
+  await expect(page.locator("#preview-audio")).not.toHaveAttribute("src");
+
+  await page.getByRole("button", { name: "Practice this section" }).first().click();
+  await expect(listen).toBeHidden();
+  await dialog.getByRole("button", { name: "Reveal" }).click();
+  await expect(listen).toBeVisible();
+  await expect(page.locator("#practice-keys")).toContainText("P listen");
+});
+
 test("verses download silently in the background", async ({ page }) => {
   await page.goto("./");
   await expect.poll(() => page.evaluate(() =>

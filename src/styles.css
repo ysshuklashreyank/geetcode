@@ -452,3 +452,6 @@ input[type="checkbox"] { width: 1.15rem; height: 1.15rem; margin: 0; accent-colo
   .verse-columns { grid-template-columns: var(--status-column) minmax(0, 1fr); }
   .verse-columns > :last-child { display: none; }
 }
+.listen-button { display: inline-flex; align-items: center; gap: .4rem; margin: 0 0 .75rem; }
+.listen-button[hidden] { display: none; }
+.listen-button svg { width: 1rem; height: 1rem; }

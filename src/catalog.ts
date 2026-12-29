@@ -253,3 +253,10 @@ export const courses: Readonly<Record<CourseId, Course>> = {
     groups: gitaChapterGroups(ratnavaliLevel2Chapters),
   },
 };
+
+const recordedGitaRefs = new Set<string>(ratnavaliLevel1Chapters.flat());
+
+/** Recitation recorded for GeetCode, served from the site itself; relative to the page base. */
+export function audioUrl({ ref, revisedUrl }: Pick<Verse, "ref" | "revisedUrl">): string | undefined {
+  return revisedUrl && recordedGitaRefs.has(ref) ? `audio/ratnavali/${ref}.mp3` : undefined;
+}
