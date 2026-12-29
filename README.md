@@ -18,7 +18,7 @@ Use the bookmark icon to save a verse for review without changing whether it is 
 
 Use the magnifying-glass icon to search the current list by reference or by words in the transliteration and English translation. Text searches use Vedabase.cc and may be partial for broad queries; link-only entries are searchable by label.
 
-Choose **Practice this section** to recite one verse at a time with the text hidden. **Reveal** shows the verse, **Mark memorized** updates your progress without removing its bookmark, and **Try again** moves it to the end of the session. Practice respects **Show remaining** and **Saved only** and skips link-only entries.
+Choose **Practice this section** to recite one verse at a time with the text hidden. **Show first line** gives the opening line as a hint, **Reveal** shows the verse, **Mark memorized** updates your progress without removing its bookmark, and **Try again** moves it to the end of the session. Practice respects **Show remaining** and **Saved only** and skips link-only entries.
 
 Use the header button to switch between light and dark mode. The choice is saved in this browser.
 

@@ -69,6 +69,8 @@ const practiceStep = requireElement("#practice-step");
 const practiceWarning = requireElement("#practice-storage-warning");
 const practiceActions = requireElement("#practice-actions");
 const practiceReveal = requireElement<HTMLButtonElement>("#practice-reveal");
+const practiceHint = requireElement("#practice-hint");
+const practiceHintButton = requireElement<HTMLButtonElement>("#practice-hint-button");
 const practiceMemorized = requireElement<HTMLButtonElement>("#practice-memorized");
 const practiceRetry = requireElement<HTMLButtonElement>("#practice-retry");
 let previewRequest = 0;
@@ -346,8 +348,10 @@ async function revealPreview(ref: string): Promise<void> {
     }));
     previewWordMeanings.hidden = preview.wordMeanings.length === 0;
     previewContent.hidden = false;
-    previewStatus.textContent = "Verse preview ready.";
+    previewStatus.textContent = "";
     if (isPractice) {
+      practiceHint.hidden = true;
+      practiceHintButton.hidden = true;
       practiceReveal.hidden = true;
       practiceMemorized.hidden = false;
       practiceRetry.hidden = false;
@@ -386,6 +390,10 @@ function renderPracticeCard(): void {
   previewContent.hidden = true;
   previewEdition.hidden = true;
   previewLinks.hidden = true;
+  practiceHint.hidden = true;
+  practiceHint.textContent = "";
+  practiceHintButton.hidden = !verse;
+  practiceHintButton.disabled = false;
   practiceReveal.hidden = !verse;
   practiceReveal.disabled = false;
   practiceMemorized.hidden = true;
@@ -649,6 +657,26 @@ previewClose.addEventListener("click", () => previewDialog.close());
 practiceReveal.addEventListener("click", () => {
   const verse = practice?.queue[0];
   if (verse) void revealPreview(verse.previewRef);
+});
+practiceHintButton.addEventListener("click", async () => {
+  const verse = practice?.queue[0];
+  if (!verse) return;
+  const request = previewRequest;
+  const isCurrent = () => previewDialog.open && request === previewRequest && practice?.queue[0] === verse;
+  practiceHintButton.disabled = true;
+  try {
+    const line = firstVerseLine((await loadVersePreview(verse.previewRef)).transliteration);
+    if (!isCurrent()) return;
+    // SECURITY_NOTE: Render external text as text, never as HTML.
+    practiceHint.textContent = line;
+    practiceHint.hidden = false;
+    practiceHintButton.hidden = true;
+    practiceReveal.focus();
+  } catch {
+    if (!isCurrent()) return;
+    previewStatus.textContent = "Could not load the first line. Try again or select Reveal.";
+    practiceHintButton.disabled = false;
+  }
 });
 practiceMemorized.addEventListener("click", () => advancePractice(true));
 practiceRetry.addEventListener("click", () => advancePractice(false));
