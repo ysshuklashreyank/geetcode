@@ -17,6 +17,8 @@ export function matchesVerseLabel(verse: Verse, query: string): boolean {
   const labelNumber = /\d+(?:\.\d+)*(?:-\d+)?$/.exec(verse.label)?.[0];
   if (!labelNumber) return false;
   if (labelNumber === ref || labelNumber.startsWith(`${ref}.`)) return true;
+  // Live typing: "2.1" should already show 2.13 and 2.16-17 once a chapter is given.
+  if (ref.includes(".") && !ref.includes("-") && labelNumber.startsWith(ref) && /\d/.test(labelNumber[ref.length] ?? "")) return true;
 
   const [start, end] = labelNumber.split("-");
   if (!start || end === undefined || ref.includes("-")) return false;

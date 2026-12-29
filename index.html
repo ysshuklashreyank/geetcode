@@ -63,8 +63,7 @@
           <form id="verse-search" role="search" aria-label="Search current study list">
             <label for="verse-query" class="visually-hidden">Search verses</label>
             <div class="search-controls">
-              <input id="verse-query" type="search" maxlength="200" placeholder="Search verses" />
-              <button type="submit" class="review-button icon-button" id="submit-search" aria-label="Search" title="Search"></button>
+              <input id="verse-query" type="search" maxlength="200" placeholder="Search verses" autocomplete="off" />
               <button type="button" class="review-button" id="clear-search" hidden>Clear</button>
             </div>
           </form>
@@ -123,7 +122,6 @@
       </div>
       <footer id="preview-links" class="preview-links">
         <a id="preview-source" class="verse-link" target="_blank" rel="noopener noreferrer">Original on Vedabase.cc (new tab)</a>
-        <a id="preview-revised" class="verse-link" target="_blank" rel="noopener noreferrer" hidden>Revised edition on Vedabase.io (new tab)</a>
       </footer>
     </dialog>
   </body>

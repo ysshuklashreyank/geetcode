@@ -2,6 +2,7 @@ import { courseIds, courses, type CourseId, type Verse } from "./catalog.ts";
 import { loadProgress, loadSavedVerses, saveProgress, saveSavedVerses } from "./progress.ts";
 import { firstVerseLine, loadVersePreview } from "./verse-preview.ts";
 import { isReferenceQuery, matchesVerseLabel, searchVerseText } from "./verse-search.ts";
+import { loadViewState, saveViewState } from "./view-state.ts";
 
 function requireElement<T extends HTMLElement>(selector: string): T {
   const element = document.querySelector<T>(selector);
@@ -43,7 +44,6 @@ const remainingOnly = requireElement<HTMLInputElement>("#remaining-only");
 const savedOnly = requireElement<HTMLInputElement>("#saved-only");
 const searchForm = requireElement<HTMLFormElement>("#verse-search");
 const searchInput = requireElement<HTMLInputElement>("#verse-query");
-const searchSubmit = requireElement<HTMLButtonElement>("#submit-search");
 const clearSearch = requireElement<HTMLButtonElement>("#clear-search");
 const searchStatus = requireElement("#search-status");
 const toggleVerseCues = requireElement<HTMLButtonElement>("#toggle-verse-cues");
@@ -64,7 +64,6 @@ const previewWordMeanings = requireElement<HTMLDetailsElement>("#preview-word-me
 const previewGlossary = requireElement("#preview-glossary");
 const previewLinks = requireElement("#preview-links");
 const previewSource = requireElement<HTMLAnchorElement>("#preview-source");
-const previewRevised = requireElement<HTMLAnchorElement>("#preview-revised");
 const practiceStep = requireElement("#practice-step");
 const practiceWarning = requireElement("#practice-storage-warning");
 const practiceActions = requireElement("#practice-actions");
@@ -208,6 +207,8 @@ function announceSearch(message: string): void {
 }
 
 function clearVerseSearch(): void {
+  window.clearTimeout(pendingTextSearch);
+  pendingTextSearch = undefined;
   activeSearch?.abort();
   activeSearch = undefined;
   searchMatches = undefined;
@@ -223,7 +224,11 @@ function showSearchMatches(): void {
   }
 }
 
-async function submitVerseSearch(): Promise<void> {
+const textSearchDelay = 500;
+const minTextSearchLength = 3;
+let pendingTextSearch: number | undefined;
+
+function updateVerseSearch(immediate = false): void {
   clearVerseSearch();
   const query = searchInput.value.trim();
   if (!query) return;
@@ -236,11 +241,24 @@ async function submitVerseSearch(): Promise<void> {
     announceSearch(`${matches.size} ${matches.size === 1 ? "reference match" : "reference matches"} in this list.`);
     return;
   }
+  if (query.length < minTextSearchLength) {
+    showSearchMatches();
+    announceSearch(`Type at least ${minTextSearchLength} characters to search verse text.`);
+    return;
+  }
 
+  // The pending controller keeps the empty state hidden until text results arrive.
   const request = new AbortController();
   activeSearch = request;
+  showSearchMatches();
   announceSearch("Searching Vedabase for verse text...");
-  updateVisibility();
+  pendingTextSearch = window.setTimeout(() => {
+    pendingTextSearch = undefined;
+    void searchText(query, verses, matches, request);
+  }, immediate ? 0 : textSearchDelay);
+}
+
+async function searchText(query: string, verses: readonly Verse[], matches: Set<string>, request: AbortController): Promise<void> {
   try {
     const result = await searchVerseText(query, verses, request.signal);
     if (request.signal.aborted) return;
@@ -252,7 +270,7 @@ async function submitVerseSearch(): Promise<void> {
     if (request.signal.aborted) return;
     activeSearch = undefined;
     showSearchMatches();
-    announceSearch("Vedabase text search failed. Showing reference and title matches only. Try Search again.");
+    announceSearch("Vedabase text search failed. Showing reference and title matches only. Press Enter to try again.");
   }
 }
 
@@ -313,9 +331,6 @@ function setPreviewVerse(label: string, url: string, revisedUrl?: string): void 
   previewTitle.textContent = label;
   previewEdition.textContent = revisedUrl ? "Original 1972 edition \u00b7 Vedabase.cc" : "Original edition \u00b7 Vedabase.cc";
   previewSource.href = url;
-  previewRevised.hidden = !revisedUrl;
-  if (revisedUrl) previewRevised.href = revisedUrl;
-  else previewRevised.removeAttribute("href");
 }
 
 async function revealPreview(ref: string): Promise<void> {
@@ -520,7 +535,6 @@ function renderChecklist(): void {
     function open(): void {
       if (expanded) return;
       expanded = true;
-      expandedGroups.set(panel.id, true);
       updateExpansion();
     }
     updateExpansion();
@@ -528,6 +542,7 @@ function renderChecklist(): void {
       expanded = !expanded;
       expandedGroups.set(panel.id, expanded);
       updateExpansion();
+      persistView();
     });
 
     if (note) {
@@ -630,9 +645,32 @@ function renderChecklist(): void {
   for (const row of verseCues.keys()) cueObserver.observe(row);
 }
 
-remainingOnly.addEventListener("change", updateVisibility);
-savedOnly.addEventListener("change", updateVisibility);
-searchInput.addEventListener("input", clearVerseSearch);
+function persistView(): void {
+  try {
+    saveViewState(window.localStorage, {
+      course: activeCourse,
+      expandedSections: Object.fromEntries(expandedGroups),
+      remainingOnly: remainingOnly.checked,
+      savedOnly: savedOnly.checked,
+      showFirstLines: showVerseCues,
+    });
+  } catch {
+    // View preferences are optional; the checklist works without them.
+  }
+}
+
+function setVerseCuesShown(shown: boolean): void {
+  showVerseCues = shown;
+  toggleVerseCues.textContent = showVerseCues ? "Hide first lines" : "Show first lines";
+}
+
+for (const filter of [remainingOnly, savedOnly]) {
+  filter.addEventListener("change", () => {
+    updateVisibility();
+    persistView();
+  });
+}
+searchInput.addEventListener("input", () => updateVerseSearch());
 clearSearch.addEventListener("click", () => {
   searchInput.value = "";
   clearVerseSearch();
@@ -640,18 +678,17 @@ clearSearch.addEventListener("click", () => {
 });
 searchForm.addEventListener("submit", (event) => {
   event.preventDefault();
-  void submitVerseSearch();
+  updateVerseSearch(true);
 });
-searchSubmit.append(actionIcon("M16 16l5 5 M18 11a7 7 0 1 0-14 0 7 7 0 1 0 14 0Z"));
 toggleVerseCues.addEventListener("click", () => {
-  showVerseCues = !showVerseCues;
-  toggleVerseCues.textContent = showVerseCues ? "Hide first lines" : "Show first lines";
+  setVerseCuesShown(!showVerseCues);
   for (const { rows } of renderedGroups) {
     for (const { checkbox, cue } of rows) {
       if (cue) updateCueVisibility(checkbox, cue);
     }
   }
   loadVisibleCues();
+  persistView();
 });
 previewClose.addEventListener("click", () => previewDialog.close());
 practiceReveal.addEventListener("click", () => {
@@ -687,7 +724,19 @@ for (const id of courseIds) {
     clearVerseSearch();
     activeCourse = id;
     renderChecklist();
+    persistView();
   });
+}
+
+try {
+  const view = loadViewState(window.localStorage);
+  activeCourse = view.course;
+  for (const [id, expanded] of Object.entries(view.expandedSections)) expandedGroups.set(id, expanded);
+  remainingOnly.checked = view.remainingOnly;
+  savedOnly.checked = view.savedOnly;
+  setVerseCuesShown(view.showFirstLines);
+} catch {
+  // Storage is blocked; start with the default view.
 }
 
 renderChecklist();

@@ -135,12 +135,11 @@ progress::-moz-progress-bar { background: var(--teal); border-radius: inherit; }
   min-height: 2.75rem;
   padding: .35rem .65rem;
   border: 1px solid var(--line);
-  border-radius: .55rem 0 0 .55rem;
+  border-radius: .55rem;
   background: var(--surface);
   color: inherit;
 }
 #verse-query:focus-visible { z-index: 1; }
-#submit-search { flex: none; border-inline-start: 0; border-radius: 0 .55rem .55rem 0; }
 #clear-search { margin-inline-start: .35rem; }
 .toolbar-actions { display: flex; flex-wrap: wrap; align-items: center; justify-content: flex-end; gap: .4rem; margin-inline-start: auto; }
 .filter {

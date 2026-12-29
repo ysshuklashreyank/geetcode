@@ -12,11 +12,13 @@ Use the eye icon to preview a verse or the external-link icon to open Vedabase i
 
 See overall progress beside the course title on desktop and below it on mobile. Select a unit, canto, or chapter header to expand or collapse its verses. The first section opens by default, and each header shows its own progress bar even when closed.
 
-Checklist rows show the first transliterated line beside the verse number as they come into view. Speaker headings are skipped, and link-only entries keep their reference alone. Use **Hide first lines** to quiz yourself by reference, then **Show first lines** to bring the hints back. This setting applies across study lists until you reload and does not change verse previews or search.
+Checklist rows show the first transliterated line beside the verse number as they come into view. Speaker headings are skipped, and link-only entries keep their reference alone. Use **Hide first lines** to quiz yourself by reference, then **Show first lines** to bring the hints back. This setting applies across study lists and does not change verse previews or search.
+
+GeetCode reopens where you left off: the last study list, open sections, **Show remaining**, **Saved only**, and first-line visibility are remembered in this browser. Search text is not.
 
 Use the bookmark icon to save a verse for review without changing whether it is memorized. Bookmarks stay in this browser and carry across lists that share the same verse. Turn on **Saved only** to show your bookmarks for the current course.
 
-Use the magnifying-glass icon to search the current list by reference or by words in the transliteration and English translation. Text searches use Vedabase.cc and may be partial for broad queries; link-only entries are searchable by label.
+Type in the search box to filter the current list as you go, by reference or by words in the transliteration and English translation. Reference and title matches appear instantly. Text search starts at three characters, after a short pause in typing or when you press Enter. It uses Vedabase.cc and may be partial for broad queries; link-only entries are searchable by label.
 
 Choose **Practice this section** to recite one verse at a time with the text hidden. **Show first line** gives the opening line as a hint, **Reveal** shows the verse, **Mark memorized** updates your progress without removing its bookmark, and **Try again** moves it to the end of the session. Practice respects **Show remaining** and **Saved only** and skips link-only entries.
 
@@ -24,7 +26,7 @@ Use the header button to switch between light and dark mode. The choice is saved
 
 [Open GeetCode](https://ysshuklashreyank.github.io/geetcode/)
 
-Previews fetch Sanskrit, transliteration, and English translation from the [Vedabase.cc API](https://vedabase.cc/en/api/) on demand. They label the original edition; Gita previews also link to the revised edition on Vedabase.io. No key or backend required. Each verse is saved in this browser after its first download, so later visits reuse it without calling Vedabase.cc. Clearing site data removes saved verses along with progress. The four Nectar of Devotion entries link to matching Caitanya-caritamrita passages. Three have previews; 1.2.255 is a quotation in the purport to Adi 7.92 and is link-only.
+Previews fetch Sanskrit, transliteration, and English translation from the [Vedabase.cc API](https://vedabase.cc/en/api/) on demand. They label the original edition and link only to Vedabase.cc. No key or backend required. Each verse is saved in this browser after its first download, so later visits reuse it without calling Vedabase.cc. Clearing site data removes saved verses along with progress. The four Nectar of Devotion entries link to matching Caitanya-caritamrita passages. Three have previews; 1.2.255 is a quotation in the purport to Adi 7.92 and is link-only.
 
 In Bhakti Vedanta, Canto 10 from Chapter 14 onward and Cantos 11-12 open on Vedabase.io without an inline preview. SB 8.3.20 and 9.4.18 are also link-only because Vedabase combines them with later verses; only the named verse counts toward progress.
 

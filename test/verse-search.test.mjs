@@ -11,6 +11,14 @@ test("reference search distinguishes chapters and finds a verse within a grouped
   assert.equal(chapter2.verses.some((verse) => matchesVerseLabel(verse, "SB 2.43")), false);
 });
 
+test("partial references match while typing without crossing chapters", () => {
+  const verses = courses.ratnavali2.groups.flatMap(({ verses }) => verses);
+  const labels = (query) => verses.filter((verse) => matchesVerseLabel(verse, query)).map(({ label }) => label);
+  assert.ok(labels("2.4").includes("BG 2.42-43"));
+  assert.ok(labels("bg 2.1").every((label) => label.startsWith("BG 2.1")));
+  assert.equal(labels("2.1").some((label) => label.startsWith("BG 12.")), false);
+});
+
 test("text search finds translation and transliteration but excludes purport-only and off-list results", async (t) => {
   const wanted = courses.ratnavali.groups[1].verses.filter(({ ref }) => ["2.7", "2.12", "2.13"].includes(ref));
   t.mock.method(globalThis, "fetch", async (url) => {
