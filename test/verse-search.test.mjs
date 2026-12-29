@@ -1,7 +1,16 @@
 import assert from "node:assert/strict";
 import test from "node:test";
 import { courses } from "../src/catalog.ts";
-import { isReferenceQuery, matchesVerseLabel, searchVerseText } from "../src/verse-search.ts";
+import { isReferenceQuery, matchesVerseLabel, matchesVerseText, searchVerseText, vedabaseSpelling } from "../src/verse-search.ts";
+
+test("transliteration matches ignore diacritics, word breaks, and common English spellings", () => {
+  const verse = { transliteration: "dehino 'smin yathā dehe\nkaumāraṁ yauvanaṁ jarā", translation: "Śrī Kṛṣṇa said" };
+  for (const query of ["dehinosmin", "dehino smin yatha", "yauvanam jaraa", "shri krishna"]) {
+    assert.equal(matchesVerseText(verse, query), true, query);
+  }
+  assert.equal(matchesVerseText(verse, "dehino arjuna"), false);
+  assert.equal(vedabaseSpelling("Shri Krishna prakriti"), "sri krsna prakrti");
+});
 
 test("reference search distinguishes chapters and finds a verse within a grouped entry", () => {
   const [chapter2, chapter12] = [courses.ratnavali2.groups[1], courses.ratnavali2.groups[11]];
@@ -51,4 +60,20 @@ test("text search finds translation and transliteration but excludes purport-onl
   const { matches, incomplete } = await searchVerseText("dehino", wanted, new AbortController().signal);
   assert.deepEqual([...matches], ["2.7", "2.13"]);
   assert.equal(incomplete, false);
+});
+
+test("text search retries Vedabase with transliteration spelling when the English spelling finds nothing", async (t) => {
+  const wanted = courses.ratnavali.groups[1].verses.filter(({ ref }) => ref === "2.7");
+  const queries = [];
+  t.mock.method(globalThis, "fetch", async (url) => {
+    const q = new URL(url).searchParams.get("q");
+    queries.push(q);
+    return Response.json({
+      has_more: false,
+      results: q === "krsna" ? [{ ref: "bg/2/7", snippet_translation: "<mark>K???a</mark>" }] : [],
+    });
+  });
+  const { matches } = await searchVerseText("krishna", wanted, new AbortController().signal);
+  assert.deepEqual(queries, ["krishna", "krsna"]);
+  assert.deepEqual([...matches], ["2.7"]);
 });

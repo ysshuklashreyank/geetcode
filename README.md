@@ -14,13 +14,15 @@ See overall progress beside the course title on desktop and below it on mobile. 
 
 Checklist rows show the first transliterated line beside the verse number as they come into view. Speaker headings are skipped, and link-only entries keep their reference alone. Use **Hide first lines** to quiz yourself by reference, then **Show first lines** to bring the hints back. This setting applies across study lists and does not change verse previews or search.
 
-GeetCode reopens where you left off: the last study list, open sections, **Show remaining**, **Saved only**, and first-line visibility are remembered in this browser. Search text is not.
+GeetCode reopens where you left off: the last study list, open sections, **Show remaining**, **Saved only**, and first-line visibility are remembered in this browser. Search text is not. Clearing a search closes sections it opened.
 
 Use the bookmark icon to save a verse for review without changing whether it is memorized. Bookmarks stay in this browser and carry across lists that share the same verse. Turn on **Saved only** to show your bookmarks for the current course.
 
-Type in the search box to filter the current list as you go, by reference or by words in the transliteration and English translation. Reference and title matches appear instantly. Text search starts at three characters, after a short pause in typing or when you press Enter. It uses Vedabase.cc and may be partial for broad queries; link-only entries are searchable by label.
+Type in the search box to filter the current list as you go, by reference or by words in the transliteration and English translation. Reference and title matches appear instantly, as do text matches for verses already saved in this browser. Matching ignores diacritics and spacing and accepts common spellings, so `krishna`, `krsna`, and `kṛṣṇa` match, as do `dehinosmin` and `dehino 'smin`. Text search on Vedabase.cc starts at three characters, after a short pause in typing or when you press Enter, and retries with transliteration spelling when the first query finds nothing. It may be partial for broad queries; link-only entries are searchable by label.
 
 Choose **Practice this section** to recite one verse at a time with the text hidden. **Show first line** gives the opening line as a hint, **Reveal** shows the verse, **Mark memorized** updates your progress without removing its bookmark, and **Try again** moves it to the end of the session. Practice respects **Show remaining** and **Saved only** and skips link-only entries.
+
+Memorized verses come back for review after 1, 3, 7, and then every 30 days. Due verses show a **Due** tag, and **Review N due** under your progress starts a session for the current course. **Remembered** moves the verse to the next interval; **Forgot** sends it to the end of the session and restarts it at one day. Verses memorized before reviews existed start out due. Review dates stay in this browser.
 
 Use the sun or moon icon in the header to switch between light and dark mode. The choice is saved in this browser.
 

@@ -11,6 +11,7 @@ interface VersePreview {
 }
 
 const previews = new Map<string, Promise<VersePreview>>();
+const loadedPreviews = new Map<string, VersePreview>();
 const storedVersePrefix = "geetcode:verse:v1:";
 
 export function firstVerseLine(transliteration: string): string {
@@ -65,6 +66,18 @@ function storePreview(ref: string, preview: VersePreview): void {
   }
 }
 
+/** Returns a verse already in memory or browser storage without fetching it. */
+export function peekVersePreview(ref: string): VersePreview | undefined {
+  const loaded = loadedPreviews.get(ref);
+  if (loaded || previews.has(ref)) return loaded;
+  const stored = readStoredPreview(ref);
+  if (stored) {
+    loadedPreviews.set(ref, stored);
+    previews.set(ref, Promise.resolve(stored));
+  }
+  return stored;
+}
+
 export function loadVersePreview(ref: string): Promise<VersePreview> {
   const cached = previews.get(ref);
   if (cached) return cached;
@@ -72,12 +85,14 @@ export function loadVersePreview(ref: string): Promise<VersePreview> {
   const stored = readStoredPreview(ref);
   if (stored) {
     const ready = Promise.resolve(stored);
+    loadedPreviews.set(ref, stored);
     previews.set(ref, ready);
     return ready;
   }
 
   const pending = fetchVersePreview(ref).then((preview) => {
     storePreview(ref, preview);
+    loadedPreviews.set(ref, preview);
     return preview;
   }, (error: unknown) => {
     previews.delete(ref);

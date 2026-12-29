@@ -1,7 +1,8 @@
 import { courseIds, courses, type CourseId, type Verse } from "./catalog.ts";
 import { loadProgress, loadSavedVerses, saveProgress, saveSavedVerses } from "./progress.ts";
-import { firstVerseLine, loadVersePreview } from "./verse-preview.ts";
-import { isReferenceQuery, matchesVerseLabel, searchVerseText } from "./verse-search.ts";
+import { dayKey, isReviewDue, loadReviews, saveReviews, scheduleReview, type ReviewEntry } from "./review.ts";
+import { firstVerseLine, loadVersePreview, peekVersePreview } from "./verse-preview.ts";
+import { isReferenceQuery, matchesVerseLabel, matchesVerseText, searchVerseText } from "./verse-search.ts";
 import { loadViewState, saveViewState } from "./view-state.ts";
 
 function requireElement<T extends HTMLElement>(selector: string): T {
@@ -40,6 +41,7 @@ const courseTitle = requireElement("#set-title");
 const courseDescription = requireElement("#set-description");
 const progressBar = requireElement<HTMLProgressElement>("#progress-bar");
 const progressCount = requireElement("#progress-count");
+const reviewDueButton = requireElement<HTMLButtonElement>("#review-due");
 const remainingOnly = requireElement<HTMLInputElement>("#remaining-only");
 const savedOnly = requireElement<HTMLInputElement>("#saved-only");
 const searchForm = requireElement<HTMLFormElement>("#verse-search");
@@ -75,13 +77,21 @@ const practiceRetry = requireElement<HTMLButtonElement>("#practice-retry");
 let previewRequest = 0;
 
 type PreviewableVerse = Verse & { previewRef: string };
-let practice: { groupTitle: string; queue: PreviewableVerse[]; total: number } | undefined;
+let practice: {
+  groupTitle: string;
+  queue: PreviewableVerse[];
+  total: number;
+  review: boolean;
+  lapsed: Set<string>;
+} | undefined;
 
 let activeCourse: CourseId = "sastri";
 let memorized = new Set<string>();
 let canSave = true;
 let savedVerses = new Set<string>();
 let canSaveBookmarks = true;
+let reviews = new Map<string, ReviewEntry>();
+let canSaveReviews = true;
 let searchMatches: Set<string> | undefined;
 let activeSearch: AbortController | undefined;
 
@@ -138,12 +148,35 @@ try {
   warnStorage(savedWarning, "Bookmarks could not be read. Changes will last only until you leave or reload.");
 }
 
+try {
+  reviews = loadReviews(window.localStorage);
+} catch {
+  canSaveReviews = false;
+}
+
+function persistReviews(): void {
+  if (!canSaveReviews) return;
+  try {
+    saveReviews(window.localStorage, reviews);
+  } catch {
+    // Review dates are optional; due verses fall back to "due now" after reload.
+  }
+}
+
+function dueVerses(): PreviewableVerse[] {
+  const today = dayKey(new Date());
+  return courses[activeCourse].groups.flatMap(({ verses }) => verses)
+    .filter((verse): verse is PreviewableVerse =>
+      verse.previewRef !== undefined && memorized.has(verse.ref) && isReviewDue(reviews, verse.ref, today));
+}
+
 interface RenderedRow {
   ref: string;
   row: HTMLLIElement;
   checkbox: HTMLInputElement;
   saveButton: HTMLButtonElement;
   cue: HTMLSpanElement | undefined;
+  dueBadge: HTMLSpanElement | undefined;
 }
 
 interface RenderedGroup {
@@ -155,6 +188,7 @@ interface RenderedGroup {
   practiceButton: HTMLButtonElement;
   previewableVerses: readonly PreviewableVerse[];
   open: () => void;
+  restore: () => void;
 }
 
 let renderedGroups: RenderedGroup[] = [];
@@ -178,14 +212,16 @@ function passesChecklistFilters(ref: string): boolean {
 
 function updateVisibility(): void {
   let visibleRows = 0;
+  const today = dayKey(new Date());
   for (const { section, count, progress, rows, practiceButton, previewableVerses } of renderedGroups) {
     let done = 0;
     let visible = 0;
-    for (const { ref, row, checkbox, saveButton } of rows) {
+    for (const { ref, row, checkbox, saveButton, dueBadge } of rows) {
       const isDone = memorized.has(ref);
       const isSaved = savedVerses.has(ref);
       if (isDone) done += 1;
       checkbox.checked = isDone;
+      if (dueBadge) dueBadge.hidden = !isDone || !isReviewDue(reviews, ref, today);
       saveButton.setAttribute("aria-pressed", String(isSaved));
       saveButton.title = isSaved ? "Remove bookmark" : "Save for review";
       row.hidden = !passesChecklistFilters(ref);
@@ -199,6 +235,9 @@ function updateVisibility(): void {
     visibleRows += visible;
   }
   emptyState.hidden = visibleRows !== 0 || activeSearch !== undefined;
+  const due = dueVerses().length;
+  reviewDueButton.hidden = due === 0;
+  reviewDueButton.textContent = `Review ${due} due`;
   emptyState.textContent = savedOnly.checked
     ? "No saved verses match the current filters. Turn off Saved only to see other verses."
     : searchMatches
@@ -233,10 +272,17 @@ const textSearchDelay = 500;
 const minTextSearchLength = 3;
 let pendingTextSearch: number | undefined;
 
+function restoreSections(): void {
+  for (const group of renderedGroups) group.restore();
+}
+
 function updateVerseSearch(immediate = false): void {
   clearVerseSearch();
   const query = searchInput.value.trim();
-  if (!query) return;
+  if (!query) {
+    restoreSections();
+    return;
+  }
   const verses = courses[activeCourse].groups.flatMap(({ verses }) => verses);
   const matches = new Set(verses.filter((verse) => matchesVerseLabel(verse, query)).map(({ ref }) => ref));
   searchMatches = matches;
@@ -250,6 +296,11 @@ function updateVerseSearch(immediate = false): void {
     showSearchMatches();
     announceSearch(`Type at least ${minTextSearchLength} characters to search verse text.`);
     return;
+  }
+  // Verses already in browser storage match instantly; Vedabase fills in the rest.
+  for (const { ref, previewRef } of verses) {
+    const preview = previewRef ? peekVersePreview(previewRef) : undefined;
+    if (preview && matchesVerseText(preview, query)) matches.add(ref);
   }
 
   // The pending controller keeps the empty state hidden until text results arrive.
@@ -282,6 +333,9 @@ async function searchText(query: string, verses: readonly Verse[], matches: Set<
 function setVerseMemorized(ref: string, checked: boolean): void {
   if (checked) memorized.add(ref);
   else memorized.delete(ref);
+  if (!checked) reviews.delete(ref);
+  else if (!reviews.has(ref)) scheduleReview(reviews, ref, dayKey(new Date()), false);
+  persistReviews();
 
   if (canSave) {
     try {
@@ -424,15 +478,18 @@ function renderPracticeCard(): void {
     previewStatus.textContent = "Recite from memory, then reveal to check.";
     practiceReveal.focus();
   } else {
-    previewTitle.textContent = "Practice complete";
-    previewStatus.textContent = `Marked ${practice.total} ${practice.total === 1 ? "entry" : "entries"} memorized.`;
+    previewTitle.textContent = practice.review ? "Review complete" : "Practice complete";
+    const entries = `${practice.total} ${practice.total === 1 ? "entry" : "entries"}`;
+    previewStatus.textContent = practice.review ? `Reviewed ${entries}.` : `Marked ${entries} memorized.`;
     previewClose.focus();
   }
 }
 
-function startPractice(groupTitle: string, queue: PreviewableVerse[]): void {
+function startPractice(groupTitle: string, queue: PreviewableVerse[], review = false): void {
   if (queue.length === 0) throw new Error("Cannot practice a section without previewable entries.");
-  practice = { groupTitle, queue, total: queue.length };
+  practice = { groupTitle, queue, total: queue.length, review, lapsed: new Set() };
+  practiceMemorized.textContent = review ? "Remembered" : "Mark memorized";
+  practiceRetry.textContent = review ? "Forgot" : "Try again";
   practiceStep.hidden = false;
   practiceWarning.hidden = true;
   practiceActions.hidden = false;
@@ -448,10 +505,18 @@ function advancePractice(marked: boolean): void {
   if (!verse) return;
 
   if (marked) {
-    setVerseMemorized(verse.ref, true);
-    practiceWarning.textContent = storageWarning.textContent;
-    practiceWarning.hidden = storageWarning.hidden;
+    if (practice.review) {
+      // A verse forgotten earlier in this session restarts at the shortest interval.
+      scheduleReview(reviews, verse.ref, dayKey(new Date()), !practice.lapsed.has(verse.ref));
+      persistReviews();
+      updateVisibility();
+    } else {
+      setVerseMemorized(verse.ref, true);
+      practiceWarning.textContent = storageWarning.textContent;
+      practiceWarning.hidden = storageWarning.hidden;
+    }
   } else {
+    practice.lapsed.add(verse.ref);
     practice.queue.push(verse);
   }
   renderPracticeCard();
@@ -542,6 +607,10 @@ function renderChecklist(): void {
       expanded = true;
       updateExpansion();
     }
+    function restore(): void {
+      expanded = expandedGroups.get(panel.id) ?? index === 0;
+      updateExpansion();
+    }
     updateExpansion();
     button.addEventListener("click", () => {
       expanded = !expanded;
@@ -591,6 +660,7 @@ function renderChecklist(): void {
       text.append(verseLabel);
       label.append(checkbox, text);
       let cue: HTMLSpanElement | undefined;
+      let dueBadge: HTMLSpanElement | undefined;
       if (previewRef) {
         cue = document.createElement("span");
         cue.className = "verse-cue";
@@ -599,6 +669,12 @@ function renderChecklist(): void {
         text.append(" ", cue);
         updateCueVisibility(checkbox, cue);
         verseCues.set(row, { ref: previewRef, text: cue });
+        dueBadge = document.createElement("span");
+        dueBadge.className = "due-badge";
+        dueBadge.textContent = "Due";
+        dueBadge.title = "Due for review";
+        dueBadge.hidden = true;
+        text.append(" ", dueBadge);
       }
 
       const actions = document.createElement("div");
@@ -633,7 +709,7 @@ function renderChecklist(): void {
       row.append(label, actions);
       list.append(row);
 
-      const entry = { ref, row, checkbox, saveButton, cue };
+      const entry = { ref, row, checkbox, saveButton, cue, dueBadge };
       checkbox.addEventListener("change", () => toggleVerse(entry));
       saveButton.addEventListener("click", () => toggleBookmark(entry));
       return entry;
@@ -641,7 +717,7 @@ function renderChecklist(): void {
 
     panel.append(practiceButton, columns, list);
     section.append(heading, panel);
-    return { section, button, count, progress, rows, practiceButton, previewableVerses, open };
+    return { section, button, count, progress, rows, practiceButton, previewableVerses, open, restore };
   });
 
   verseGroups.replaceChildren(...renderedGroups.map(({ section }) => section));
@@ -679,6 +755,7 @@ searchInput.addEventListener("input", () => updateVerseSearch());
 clearSearch.addEventListener("click", () => {
   searchInput.value = "";
   clearVerseSearch();
+  restoreSections();
   searchInput.focus();
 });
 searchForm.addEventListener("submit", (event) => {
@@ -722,6 +799,10 @@ practiceHintButton.addEventListener("click", async () => {
 });
 practiceMemorized.addEventListener("click", () => advancePractice(true));
 practiceRetry.addEventListener("click", () => advancePractice(false));
+reviewDueButton.addEventListener("click", () => {
+  const queue = dueVerses();
+  if (queue.length > 0) startPractice("Review due", queue, true);
+});
 for (const id of courseIds) {
   courseButtons[id].addEventListener("click", () => {
     if (id === activeCourse) return;

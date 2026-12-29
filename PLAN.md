@@ -8,8 +8,9 @@
 4. Return and toggle **Memorized**. A learner should check it only when ready to recite both the Sanskrit and English translation.
 5. See `X of Y memorized` for the selected course. Use **Show remaining** to hide memorized entries.
 6. Bookmark tricky verses without changing memorization progress. Use **Saved only** to review them in the checklist or Practice mode.
+7. Review memorized verses when due: 1, 3, 7, then every 30 days. A lapse restarts at one day.
 
-Store completion and bookmarks separately by stable verse ID. Both stay in the current browser; they do not sync across devices and can be lost when browser data is cleared. GeetCode tracks self-reported memorization; it does not grade recitation or certify exam readiness.
+Store completion and bookmarks separately by stable verse ID. Review schedules live under `geetcode:review:v1` as `{ ref: { step, due } }`, with `due` as a local `YYYY-MM-DD` date. All three stay in the current browser; they do not sync across devices and can be lost when browser data is cleared. GeetCode tracks self-reported memorization; it does not grade recitation or certify exam readiness.
 
 Verse text comes from the Vedabase.cc API, which asks clients to store what they download. Save each validated verse in the learner's browser under `geetcode:verse:v1:<ref>` and reuse it on later visits. Do not bundle verse text or translations in the repository.
 

@@ -100,6 +100,8 @@ h1 { margin: 0; font-size: clamp(2rem, 5vw, 3rem); letter-spacing: -.045em; line
 #progress-count { display: block; font-size: 1.15rem; font-weight: 600; font-variant-numeric: tabular-nums; }
 .local-note { color: var(--muted); font-size: .85rem; }
 .progress-card .local-note { margin: .4rem 0 0; font-size: .75rem; }
+#review-due { width: 100%; margin-top: .6rem; }
+#review-due[hidden] { display: none; }
 .course-picker {
   display: flex;
   flex-wrap: wrap;
@@ -251,6 +253,17 @@ input[type="checkbox"] { width: 1.15rem; height: 1.15rem; margin: 0; accent-colo
   font-size: .9rem;
 }
 .verse-cue:empty { display: none; }
+.due-badge {
+  display: inline-block;
+  padding: 0 .4rem;
+  border: 1px solid var(--highlight-border);
+  border-radius: 999px;
+  color: var(--accent);
+  font-size: .7rem;
+  line-height: 1.5;
+  vertical-align: middle;
+}
+.due-badge[hidden] { display: none; }
 .verse-row-actions { display: grid; grid-template-columns: repeat(3, 2.75rem); justify-content: end; gap: .35rem; }
 .verse-row-actions .icon-button { border-color: transparent; background: transparent; }
 .verse-row-actions .icon-button:hover { border-color: var(--line); background: var(--highlight); }
