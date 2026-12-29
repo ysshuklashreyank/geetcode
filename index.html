@@ -57,6 +57,22 @@
           Ratnavali - Level 2
         </button>
       </div>
+      <section class="insights" aria-label="Course overview" hidden>
+        <div id="heatmap" class="heatmap" role="img"></div>
+        <details id="stats-panel" class="stats-panel">
+          <summary>Stats</summary>
+          <dl class="stats-grid">
+            <div><dt>Memorized this week</dt><dd id="stats-week"></dd></div>
+            <div><dt>Due today</dt><dd id="stats-due"></dd></div>
+            <div><dt>Due in next 7 days</dt><dd id="stats-upcoming"></dd></div>
+          </dl>
+          <h2 class="stats-heading">Memorized per week</h2>
+          <ol id="stats-weeks" class="stats-weeks"></ol>
+          <h2 class="stats-heading">Most forgotten in review</h2>
+          <ol id="stats-forgotten" class="stats-forgotten"></ol>
+          <p id="stats-forgotten-empty" class="local-note">Nothing forgotten yet.</p>
+        </details>
+      </section>
       <section id="course-checklist" class="checklist" aria-labelledby="set-title">
         <div class="toolbar">
           <form id="verse-search" role="search" aria-label="Search current study list">

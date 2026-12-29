@@ -66,6 +66,10 @@ function storePreview(ref: string, preview: VersePreview): void {
   }
 }
 
+export function isVerseStored(ref: string): boolean {
+  return readStoredPreview(ref) !== undefined;
+}
+
 /** Returns a verse already in memory or browser storage without fetching it. */
 export function peekVersePreview(ref: string): VersePreview | undefined {
   const loaded = loadedPreviews.get(ref);

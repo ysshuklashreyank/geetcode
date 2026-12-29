@@ -24,11 +24,13 @@ Choose **Practice this section** to recite one verse at a time with the text hid
 
 Memorized verses come back for review after 1, 3, 7, and then every 30 days. Due verses show a **Due** tag, and **Review N due** under your progress starts a session for the current course. **Remembered** moves the verse to the next interval; **Forgot** sends it to the end of the session and restarts it at one day. Verses memorized before reviews existed start out due. Review dates stay in this browser.
 
+Below the course picker, a heat map shows one square per entry: grey for not yet memorized, green for memorized, and amber for due for review. An outline marks a bookmark. Click a square to jump to its verse. Open **Stats** for the current course: verses memorized this week and in each of the last four weeks, reviews due today and in the next seven days, and the verses most often forgotten in review. Weekly counts start from the day you mark a verse; verses marked before stats existed are not counted. Stats stay in this browser.
+
 Use the sun or moon icon in the header to switch between light and dark mode. The choice is saved in this browser.
 
 [Open GeetCode](https://ysshuklashreyank.github.io/geetcode/)
 
-Previews fetch Sanskrit, transliteration, and English translation from the [Vedabase.cc API](https://vedabase.cc/en/api/) on demand. They label the original edition and link only to Vedabase.cc. No key or backend required. Each verse is saved in this browser after its first download, so later visits reuse it without calling Vedabase.cc. Clearing site data removes saved verses along with progress. The four Nectar of Devotion entries link to matching Caitanya-caritamrita passages. Three have previews; 1.2.255 is a quotation in the purport to Adi 7.92 and is link-only.
+Previews fetch Sanskrit, transliteration, and English translation from the [Vedabase.cc API](https://vedabase.cc/en/api/) on demand. They label the original edition and link only to Vedabase.cc. No key or backend required. Each verse is saved in this browser after its first download, so later visits reuse it without calling Vedabase.cc. After the page loads, GeetCode quietly downloads every previewable verse from all study lists, current list first, about one per second. It pauses when offline or when the browser asks to save data, and stops after repeated errors. Downloaded verses make previews, practice, and text search instant and available offline. Clearing site data removes saved verses along with progress. The four Nectar of Devotion entries link to matching Caitanya-caritamrita passages. Three have previews; 1.2.255 is a quotation in the purport to Adi 7.92 and is link-only.
 
 In Bhakti Vedanta, Canto 10 from Chapter 14 onward and Cantos 11-12 open on Vedabase.io without an inline preview. SB 8.3.20 and 9.4.18 are also link-only because Vedabase combines them with later verses; only the named verse counts toward progress.
 
@@ -43,13 +45,15 @@ npm ci
 npm run dev
 ```
 
-Open the Vite URL at `/geetcode/`. Run `npm test` for the progress and catalog tests and `npm run build` for type-checking and the production build. Use `npm run preview` to serve the build locally.
+Open the Vite URL at `/geetcode/`. Run `npm test` for the unit tests and `npm run build` for type-checking and the production build. Use `npm run preview` to serve the build locally.
+
+Run `npx playwright install chromium` once, then `npm run e2e` for browser tests in Chromium. They build the app, serve it on port 4318, answer Vedabase requests with local fixtures, and run an [axe](https://github.com/dequelabs/axe-core) accessibility scan in light and dark mode.
 
 ## Publish on GitHub Pages
 
 1. Push to a public personal GitHub repository named `geetcode`.
 2. Under **Settings > Pages > Build and deployment**, set **Source** to **GitHub Actions**.
-3. Run **Deploy to GitHub Pages** from **Actions**, or push to `main`. The workflow tests and builds the app, then publishes `dist`.
+3. Run **Deploy to GitHub Pages** from **Actions**, or push to `main`. The workflow runs unit and browser tests, builds the app, then publishes `dist`.
 4. Open `https://<username>.github.io/geetcode/`.
 
 The site base is `/geetcode/`. Update it in [vite.config.ts](./vite.config.ts) if the repository name or hosting path changes.
