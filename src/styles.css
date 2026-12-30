@@ -65,6 +65,17 @@ button, input[type="checkbox"], label:has(input) { cursor: pointer; }
   justify-content: space-between;
   gap: 1rem;
 }
+.site-nav { display: flex; align-items: center; gap: .25rem; }
+.nav-link {
+  padding: .42rem .65rem;
+  border-radius: .55rem;
+  color: var(--muted);
+  font-size: .85rem;
+  font-weight: 700;
+  text-decoration: none;
+}
+.nav-link:hover { color: var(--text); background: var(--highlight); }
+.nav-link.active { color: var(--text); background: var(--surface); }
 .brand { display: flex; align-items: center; gap: .65rem; font-size: 1.15rem; font-weight: 750; }
 .brand-mark {
   display: grid;
@@ -124,6 +135,8 @@ h1 { margin: 0; font-size: clamp(2rem, 5vw, 3rem); letter-spacing: -.045em; line
 .heat-cell {
   width: .7rem;
   height: .7rem;
+  padding: 0;
+  border: 0;
   border-radius: 2px;
   background: var(--track);
   cursor: pointer;
@@ -131,9 +144,11 @@ h1 { margin: 0; font-size: clamp(2rem, 5vw, 3rem); letter-spacing: -.045em; line
 .heat-cell.done { background: var(--teal); }
 .heat-cell.due { background: var(--accent); }
 .heat-cell.saved { outline: 1px solid var(--text); outline-offset: 1px; }
-.stats-panel { border: 1px solid var(--line); border-radius: .85rem; background: var(--surface); padding: .5rem 1rem; }
-.stats-panel summary { cursor: pointer; font-weight: 600; }
-.stats-grid { display: flex; flex-wrap: wrap; gap: .5rem 2rem; margin: .75rem 0 0; }
+.stats-page { padding-bottom: 3rem; }
+.stats-overview { grid-template-columns: 1fr; }
+.stats-section-heading { margin: 1.25rem 0 .75rem; font-family: "Noto Serif", Georgia, serif; font-size: 1.05rem; font-weight: 700; }
+.stats-grid { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: .75rem; margin: 1.25rem 0 0; }
+.stats-grid > div { border: 1px solid var(--line); border-radius: .75rem; background: var(--surface); padding: .75rem 1rem; }
 .stats-grid dt { color: var(--muted); font-size: .75rem; }
 .stats-grid dd { margin: 0; font-size: 1.15rem; font-weight: 600; font-variant-numeric: tabular-nums; }
 .stats-heading { margin: 1rem 0 .4rem; color: var(--muted); font-size: .75rem; font-weight: 600; }
@@ -352,7 +367,8 @@ input[type="checkbox"] { width: 1.15rem; height: 1.15rem; margin: 0; accent-colo
 }
 #verse-preview::backdrop { background: rgb(15 15 16 / 80%); }
 .preview-header { display: flex; justify-content: space-between; align-items: center; gap: .75rem; }
-.preview-header h2, #preview-content h3 { margin: 0; }
+.preview-header h2, #preview-content h3 { margin: 0; font-family: "Noto Serif", Georgia, serif; }
+.preview-header h2 { font-weight: 700; }
 #preview-status, #practice-step { color: var(--muted); font-size: .9rem; }
 #preview-status:empty { display: none; }
 #verse-preview.practicing { width: min(40rem, calc(100% - 2rem)); }
@@ -362,10 +378,10 @@ input[type="checkbox"] { width: 1.15rem; height: 1.15rem; margin: 0; accent-colo
 .practice-keys { margin: .75rem 0 0; color: var(--muted); font-size: .75rem; text-align: center; }
 @media (hover: none), (pointer: coarse) { .practice-keys { display: none; } }
 .preview-verse-text { text-align: center; }
-#preview-content h3 { font-size: .9rem; font-weight: 400; color: var(--accent); }
+#preview-content h3 { font-size: .95rem; font-weight: 700; letter-spacing: .01em; color: var(--accent); }
 #preview-content p { margin: .25rem 0 1rem; white-space: pre-wrap; overflow-wrap: anywhere; }
 #preview-word-meanings { margin-bottom: 1rem; }
-#preview-word-meanings summary { cursor: pointer; color: var(--accent); }
+#preview-word-meanings summary { cursor: pointer; color: var(--accent); font-family: "Noto Serif", Georgia, serif; font-weight: 700; }
 #preview-glossary { margin: .5rem 0 0; overflow-wrap: anywhere; }
 #preview-glossary > div {
   display: grid;
@@ -429,6 +445,9 @@ input[type="checkbox"] { width: 1.15rem; height: 1.15rem; margin: 0; accent-colo
 @keyframes shimmer { to { background-position: -200% 0; } }
 
 @media (max-width: 36rem) {
+  .header-inner { flex-wrap: wrap; }
+  .site-nav { order: 3; width: 100%; padding-bottom: .55rem; }
+  .stats-grid { grid-template-columns: 1fr; }
   .set-overview { grid-template-columns: minmax(0, 1fr); gap: .75rem; margin-block: 1rem .9rem; }
   .eyebrow { display: none; }
   h1 { font-size: 1.75rem; }

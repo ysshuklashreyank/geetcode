@@ -1,7 +1,7 @@
 import { audioUrl, courseIds, courses, type CourseId, type Verse } from "./catalog.ts";
 import { loadProgress, loadSavedVerses, saveProgress, saveSavedVerses } from "./progress.ts";
 import { dayKey, isReviewDue, loadReviews, saveReviews, scheduleReview, type ReviewEntry } from "./review.ts";
-import { dueSummary, loadStats, mostForgotten, saveStats, weeklyMemorized, type Stats } from "./stats.ts";
+import { loadStats, saveStats, type Stats } from "./stats.ts";
 import { firstVerseLine, isVerseStored, loadVersePreview, peekVersePreview } from "./verse-preview.ts";
 import { prefetchVerses } from "./verse-prefetch.ts";
 import { isReferenceQuery, matchesVerseLabel, matchesVerseText, searchVerseText } from "./verse-search.ts";
@@ -80,14 +80,6 @@ const previewAudio = requireElement<HTMLAudioElement>("#preview-audio");
 const toast = requireElement("#toast");
 const toastText = requireElement("#toast-text");
 const toastUndo = requireElement<HTMLButtonElement>("#toast-undo");
-const insights = requireElement(".insights");
-const heatmap = requireElement("#heatmap");
-const statsWeek = requireElement("#stats-week");
-const statsDue = requireElement("#stats-due");
-const statsUpcoming = requireElement("#stats-upcoming");
-const statsWeeks = requireElement("#stats-weeks");
-const statsForgotten = requireElement("#stats-forgotten");
-const statsForgottenEmpty = requireElement("#stats-forgotten-empty");
 const reducedMotion = window.matchMedia("(prefers-reduced-motion: reduce)");
 let previewRequest = 0;
 
@@ -227,7 +219,6 @@ interface RenderedGroup {
 }
 
 let renderedGroups: RenderedGroup[] = [];
-let heatCells = new Map<string, HTMLSpanElement>();
 const expandedGroups = new Map<string, boolean>();
 
 function updateProgress(): void {
@@ -280,71 +271,6 @@ function updateVisibility(): void {
     : searchMatches
       ? "No verses match the current filters."
       : "All entries are memorized. Turn off Show remaining to see them again.";
-  renderInsights();
-}
-
-function renderInsights(): void {
-  const today = dayKey(new Date());
-  const verses = courses[activeCourse].groups.flatMap(({ verses }) => verses);
-  const refs = verses.map(({ ref }) => ref);
-  const done = refs.filter((ref) => memorized.has(ref));
-  let due = 0;
-  for (const { ref, label } of verses) {
-    const cell = heatCells.get(ref);
-    if (!cell) continue;
-    const isDone = memorized.has(ref);
-    const isDue = isDone && isReviewDue(reviews, ref, today);
-    if (isDue) due += 1;
-    cell.className = `heat-cell${isDone ? " done" : ""}${isDue ? " due" : ""}${savedVerses.has(ref) ? " saved" : ""}`;
-    cell.title = `${label}: ${isDue ? "due for review" : isDone ? "memorized" : "not memorized"}`;
-  }
-  heatmap.setAttribute("aria-label",
-    `Course map: ${done.length} of ${refs.length} memorized, ${due} due for review, ${refs.length - done.length} remaining.`);
-
-  const weekly = weeklyMemorized(stats, refs, today);
-  statsWeek.textContent = String(weekly.at(-1) ?? 0);
-  const { now, upcoming } = dueSummary(reviews, done, today);
-  statsDue.textContent = String(now);
-  statsUpcoming.textContent = String(upcoming);
-  const peak = Math.max(1, ...weekly);
-  statsWeeks.replaceChildren(...weekly.map((count, index) => {
-    const item = document.createElement("li");
-    const weeksAgo = weekly.length - 1 - index;
-    const name = weeksAgo === 0 ? "This week" : weeksAgo === 1 ? "Last week" : `${weeksAgo} weeks ago`;
-    const bar = document.createElement("span");
-    bar.className = "stats-bar";
-    bar.setAttribute("aria-hidden", "true");
-    bar.style.height = `${(count / peak) * 4}rem`;
-    const text = document.createElement("span");
-    text.className = "stats-bar-label";
-    text.textContent = `${name}: ${count}`;
-    item.append(bar, text);
-    return item;
-  }));
-  const forgotten = mostForgotten(stats, refs);
-  const labels = new Map(verses.map(({ ref, label }) => [ref, label]));
-  statsForgotten.replaceChildren(...forgotten.map(({ ref, count }) => {
-    const item = document.createElement("li");
-    item.textContent = `${labels.get(ref) ?? ref} \u2014 ${count}\u00d7`;
-    return item;
-  }));
-  statsForgotten.hidden = forgotten.length === 0;
-  statsForgottenEmpty.hidden = forgotten.length > 0;
-}
-
-function renderHeatmap(): void {
-  heatCells = new Map();
-  heatmap.replaceChildren(...courses[activeCourse].groups.map(({ verses }) => {
-    const group = document.createElement("span");
-    group.className = "heat-group";
-    for (const { ref } of verses) {
-      const cell = document.createElement("span");
-      cell.dataset.ref = ref;
-      heatCells.set(ref, cell);
-      group.append(cell);
-    }
-    return group;
-  }));
 }
 
 function announceSearch(message: string): void {
@@ -705,7 +631,6 @@ function advancePractice(marked: boolean): void {
     if (practice.review && !practice.lapsed.has(verse.ref)) {
       stats.lapses.set(verse.ref, (stats.lapses.get(verse.ref) ?? 0) + 1);
       persistStats();
-      renderInsights();
     }
     practice.lapsed.add(verse.ref);
     practice.queue.push(verse);
@@ -913,7 +838,6 @@ function renderChecklist(): void {
   });
 
   verseGroups.replaceChildren(...renderedGroups.map(({ section }) => section));
-  renderHeatmap();
   updateProgress();
   updateVisibility();
   for (const row of verseCues.keys()) cueObserver.observe(row);
@@ -1042,21 +966,6 @@ function scrollActiveCourseIntoView(): void {
   coursePicker.scrollTo({ left, behavior: reducedMotion.matches ? "auto" : "smooth" });
 }
 
-heatmap.addEventListener("click", (event) => {
-  const ref = event.target instanceof HTMLElement ? event.target.dataset.ref : undefined;
-  if (!ref) return;
-  const group = renderedGroups.find(({ rows }) => rows.some((entry) => entry.ref === ref));
-  const entry = group?.rows.find((candidate) => candidate.ref === ref);
-  if (!group || !entry) return;
-  group.open();
-  if (entry.row.closest("[hidden]")) {
-    showToast(`${entry.name} is hidden by the current filters.`);
-    return;
-  }
-  entry.row.scrollIntoView({ block: "center", behavior: reducedMotion.matches ? "auto" : "smooth" });
-  entry.checkbox.focus({ preventScroll: true });
-});
-
 let prefetching = false;
 function prefetchAllVerses(): void {
   if (prefetching) return;
@@ -1096,11 +1005,25 @@ try {
   // Storage is blocked; start with the default view.
 }
 
+const route = new URLSearchParams(window.location.hash.slice(1));
+const routeCourse = route.get("course");
+if (courseIds.includes(routeCourse as CourseId)) activeCourse = routeCourse as CourseId;
+
 renderChecklist();
 coursePicker.hidden = false;
-insights.hidden = false;
 scrollActiveCourseIntoView();
 toggleVerseCues.hidden = false;
+const routeVerse = route.get("verse");
+if (routeVerse) {
+  setTimeout(() => {
+    const found = renderedGroups.find(({ rows }) => rows.some((entry) => entry.ref === routeVerse));
+    const entry = found?.rows.find((candidate) => candidate.ref === routeVerse);
+    if (!found || !entry) return;
+    found.open();
+    entry.row.scrollIntoView({ block: "center" });
+    entry.checkbox.focus({ preventScroll: true });
+  });
+}
 // Safari lacks requestIdleCallback.
 if (typeof window.requestIdleCallback === "function") window.requestIdleCallback(prefetchAllVerses, { timeout: 5_000 });
 else setTimeout(prefetchAllVerses, 3_000);

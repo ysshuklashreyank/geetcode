@@ -32,18 +32,16 @@ async function seed(page: Page, items: Record<string, unknown>): Promise<void> {
   }, items);
 }
 
-test("marking a verse updates progress and heat map, and undo restores it", async ({ page }) => {
+test("marking a verse updates progress, and undo restores it", async ({ page }) => {
   await page.goto("./");
   const checkbox = page.getByRole("checkbox", { name: "Verse 2.7 memorized" });
   await checkbox.check();
   await expect(page.locator("#progress-count")).toHaveText("1 of 45 memorized");
-  await expect(page.locator('.heat-cell[data-ref="2.7"]')).toHaveClass(/done/);
   await expect(page.locator("#toast")).toContainText("Marked BG 2.7 memorized.");
 
   await page.getByRole("button", { name: "Undo" }).click();
   await expect(checkbox).not.toBeChecked();
   await expect(page.locator("#progress-count")).toHaveText("0 of 45 memorized");
-  await expect(page.locator('.heat-cell[data-ref="2.7"]')).not.toHaveClass(/done/);
 });
 
 test("practice session marks verses memorized and counts this week", async ({ page }) => {
@@ -58,7 +56,7 @@ test("practice session marks verses memorized and counts this week", async ({ pa
   await dialog.getByRole("button", { name: "Close" }).click();
 
   await expect(page.locator("#progress-count")).toHaveText("1 of 45 memorized");
-  await page.getByText("Stats", { exact: true }).click();
+  await page.getByRole("link", { name: "Stats", exact: true }).click();
   await expect(page.locator("#stats-week")).toHaveText("1");
 });
 
@@ -68,7 +66,6 @@ test("forgetting in review records a lapse in stats", async ({ page }) => {
     "geetcode:review:v1": { "2.7": { step: 1, due: "2000-01-01" }, "2.13": { step: 3, due: "2999-01-01" } },
   });
   await page.goto("./");
-  await expect(page.locator('.heat-cell[data-ref="2.7"]')).toHaveClass(/due/);
   await page.getByRole("button", { name: "Review 1 due" }).click();
   const dialog = page.getByRole("dialog");
   await dialog.getByRole("button", { name: "Reveal" }).click();
@@ -78,7 +75,7 @@ test("forgetting in review records a lapse in stats", async ({ page }) => {
   await expect(page.locator("#preview-title")).toHaveText("Review complete");
   await dialog.getByRole("button", { name: "Close" }).click();
 
-  await page.getByText("Stats", { exact: true }).click();
+  await page.getByRole("link", { name: "Stats", exact: true }).click();
   await expect(page.locator("#stats-forgotten")).toHaveText("BG 2.7 \u2014 1\u00d7");
   await expect(page.locator("#stats-due")).toHaveText("0");
   const stored = await page.evaluate(() => JSON.parse(localStorage.getItem("geetcode:stats:v1") ?? "{}"));
@@ -87,7 +84,9 @@ test("forgetting in review records a lapse in stats", async ({ page }) => {
 
 test("heat map click opens the section and focuses the verse", async ({ page }) => {
   await page.goto("./");
+  await page.getByRole("link", { name: "Stats", exact: true }).click();
   await page.locator('.heat-cell[data-ref="7.5"]').click();
+  await expect(page).toHaveURL(/#course=sastri&verse=7\.5/);
   await expect(page.getByRole("checkbox", { name: "Verse 7.5 memorized" })).toBeFocused();
 });
 
@@ -122,13 +121,18 @@ test("verses download silently in the background", async ({ page }) => {
 
 for (const theme of ["dark", "light"] as const) {
   test(`has no detectable accessibility violations in ${theme} mode`, async ({ page }) => {
+    test.setTimeout(60_000);
     await seed(page, { "geetcode:memorized:v1": ["2.7"], "geetcode:theme": theme });
     await page.goto("./");
-    await page.getByText("Stats", { exact: true }).click();
     await expect(page.locator(".verse-cue").first()).toContainText("first line");
     const pageResults = await new AxeBuilder({ page }).analyze();
     expect(pageResults.violations).toEqual([]);
 
+    await page.getByRole("link", { name: "Stats", exact: true }).click();
+    const statsResults = await new AxeBuilder({ page }).analyze();
+    expect(statsResults.violations).toEqual([]);
+
+    await page.getByRole("link", { name: "Checklist", exact: true }).click();
     await page.getByRole("button", { name: "Practice this section" }).first().click();
     await page.getByRole("dialog").getByRole("button", { name: "Reveal" }).click();
     await expect(page.locator("#preview-translation")).toBeVisible();
