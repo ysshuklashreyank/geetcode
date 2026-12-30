@@ -105,13 +105,12 @@
       </section>
     </main>
 
-    <dialog id="verse-preview" aria-labelledby="preview-title" aria-describedby="preview-edition">
+    <dialog id="verse-preview" aria-labelledby="preview-title" aria-describedby="preview-status">
       <header class="preview-header">
         <h2 id="preview-title"></h2>
         <button type="button" class="review-button" id="preview-close" autofocus>Close</button>
       </header>
-      <p class="preview-edition" id="preview-edition"></p>
-      <p id="practice-step" class="preview-edition" hidden></p>
+      <p id="practice-step" hidden></p>
       <progress id="practice-progress" aria-label="Practice progress" hidden></progress>
       <p id="preview-status" role="status"></p>
       <p id="practice-hint" class="practice-hint" lang="sa-Latn" hidden></p>
@@ -139,9 +138,6 @@
         <button type="button" class="review-button" id="practice-retry" aria-keyshortcuts="F" hidden>Try again</button>
       </div>
       <p id="practice-keys" class="practice-keys" aria-hidden="true" hidden></p>
-      <footer id="preview-links" class="preview-links">
-        <a id="preview-source" class="verse-link" target="_blank" rel="noopener noreferrer">Original on Vedabase.cc (new tab)</a>
-      </footer>
     </dialog>
 
     <div id="toast" class="toast" role="status" aria-live="polite">

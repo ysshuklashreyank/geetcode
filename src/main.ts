@@ -58,7 +58,6 @@ const savedWarning = requireElement("#saved-warning");
 const previewDialog = requireElement<HTMLDialogElement>("#verse-preview");
 const previewClose = requireElement<HTMLButtonElement>("#preview-close");
 const previewTitle = requireElement("#preview-title");
-const previewEdition = requireElement("#preview-edition");
 const previewStatus = requireElement("#preview-status");
 const previewContent = requireElement("#preview-content");
 const previewDevanagari = requireElement("#preview-devanagari");
@@ -66,8 +65,6 @@ const previewTransliteration = requireElement("#preview-transliteration");
 const previewTranslation = requireElement("#preview-translation");
 const previewWordMeanings = requireElement<HTMLDetailsElement>("#preview-word-meanings");
 const previewGlossary = requireElement("#preview-glossary");
-const previewLinks = requireElement("#preview-links");
-const previewSource = requireElement<HTMLAnchorElement>("#preview-source");
 const practiceStep = requireElement("#practice-step");
 const practiceWarning = requireElement("#practice-storage-warning");
 const practiceActions = requireElement("#practice-actions");
@@ -564,10 +561,8 @@ function setPreviewAudio(src: string | undefined): void {
   if (src) previewAudio.src = src;
 }
 
-function setPreviewVerse(label: string, url: string, revisedUrl?: string): void {
+function setPreviewVerse(label: string): void {
   previewTitle.textContent = label;
-  previewEdition.textContent = revisedUrl ? "Original 1972 edition \u00b7 Vedabase.cc" : "Original edition \u00b7 Vedabase.cc";
-  previewSource.href = url;
 }
 
 async function revealPreview(ref: string): Promise<void> {
@@ -575,8 +570,6 @@ async function revealPreview(ref: string): Promise<void> {
   const isCurrent = () => previewDialog.open && request === previewRequest;
   const isPractice = practice !== undefined;
   if (isPractice) practiceReveal.disabled = true;
-  previewEdition.hidden = false;
-  previewLinks.hidden = false;
   previewContent.hidden = true;
   previewWordMeanings.open = false;
   previewStatus.textContent = "Loading verse\u2026";
@@ -613,8 +606,8 @@ async function revealPreview(ref: string): Promise<void> {
   } catch {
     if (isCurrent()) {
       previewStatus.textContent = isPractice
-        ? "Could not load the verse. Select Reveal to retry or use a source link below."
-        : "Could not load the preview. Use a source link below, or close and try again.";
+        ? "Could not load the verse. Select Reveal to retry."
+        : "Could not load the preview. Close and try again.";
     }
   } finally {
     if (isPractice && isCurrent()) {
@@ -624,7 +617,7 @@ async function revealPreview(ref: string): Promise<void> {
   }
 }
 
-function showVersePreview(ref: string, label: string, url: string, revisedUrl?: string, audio?: string): void {
+function showVersePreview(ref: string, label: string, audio?: string): void {
   practice = undefined;
   practiceStep.hidden = true;
   practiceProgress.hidden = true;
@@ -632,8 +625,8 @@ function showVersePreview(ref: string, label: string, url: string, revisedUrl?: 
   practiceKeys.hidden = true;
   practiceWarning.hidden = true;
   practiceActions.hidden = true;
-  previewDialog.setAttribute("aria-describedby", "preview-edition");
-  setPreviewVerse(label, url, revisedUrl);
+  previewDialog.setAttribute("aria-describedby", "preview-status");
+  setPreviewVerse(label);
   setPreviewAudio(audio);
   previewListen.hidden = !audio;
   previewDialog.showModal();
@@ -649,8 +642,6 @@ function renderPracticeCard(): void {
   practiceProgress.max = practice.total;
   practiceProgress.value = practice.done;
   previewContent.hidden = true;
-  previewEdition.hidden = true;
-  previewLinks.hidden = true;
   practiceHint.hidden = true;
   practiceHint.textContent = "";
   practiceHintButton.hidden = !verse;
@@ -661,7 +652,7 @@ function renderPracticeCard(): void {
   practiceRetry.hidden = true;
 
   if (verse) {
-    setPreviewVerse(verse.label, verse.url, verse.revisedUrl);
+    setPreviewVerse(verse.label);
     // Recordings stay hidden until Reveal so they can't give the verse away.
     setPreviewAudio(audioUrl(verse));
     previewStatus.textContent = "Recite from memory, then reveal to check.";
@@ -903,7 +894,7 @@ function renderChecklist(): void {
         preview.setAttribute("aria-haspopup", "dialog");
         preview.append(actionIcon("M2 12Q12 -2 22 12Q12 26 2 12Z M15 12a3 3 0 1 0-6 0 3 3 0 1 0 6 0Z"));
         const audio = audioUrl({ ref, revisedUrl });
-        preview.addEventListener("click", () => showVersePreview(previewRef, verseLabel, url, revisedUrl, audio));
+        preview.addEventListener("click", () => showVersePreview(previewRef, verseLabel, audio));
         actions.append(preview);
       }
       actions.append(link);

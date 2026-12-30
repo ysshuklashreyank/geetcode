@@ -339,7 +339,7 @@ input[type="checkbox"] { width: 1.15rem; height: 1.15rem; margin: 0; accent-colo
   text-underline-offset: .2em;
 }
 .verse-link:hover { color: var(--link-hover); }
-.verse-actions, .preview-links { display: flex; flex-wrap: wrap; align-items: center; gap: .25rem .75rem; }
+.verse-actions { display: flex; flex-wrap: wrap; align-items: center; gap: .25rem .75rem; }
 .verse-actions { padding-block: .2rem; }
 #verse-preview {
   width: min(34rem, calc(100% - 2rem));
@@ -353,7 +353,7 @@ input[type="checkbox"] { width: 1.15rem; height: 1.15rem; margin: 0; accent-colo
 #verse-preview::backdrop { background: rgb(15 15 16 / 80%); }
 .preview-header { display: flex; justify-content: space-between; align-items: center; gap: .75rem; }
 .preview-header h2, #preview-content h3 { margin: 0; }
-.preview-edition, #preview-status { color: var(--muted); font-size: .9rem; }
+#preview-status, #practice-step { color: var(--muted); font-size: .9rem; }
 #preview-status:empty { display: none; }
 #verse-preview.practicing { width: min(40rem, calc(100% - 2rem)); }
 #practice-progress { width: 100%; height: .3rem; margin: 0 0 .75rem; }
@@ -376,7 +376,6 @@ input[type="checkbox"] { width: 1.15rem; height: 1.15rem; margin: 0; accent-colo
 }
 #preview-glossary dd { margin: 0; }
 #practice-actions { margin-bottom: .65rem; }
-.preview-links { border-top: 1px solid var(--line); }
 .warning, .empty-state { padding: .85rem; margin: 0 0 .75rem; }
 .warning { color: var(--accent); }
 .toast {

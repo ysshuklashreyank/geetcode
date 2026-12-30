@@ -27,7 +27,7 @@ Source: the five-unit syllabus image supplied in chat. The provider and version 
 | 5 | Sri Isopanisad Invocation and Mantra 1; Nectar of Instruction Texts 1-4 | 6 |
 | **Total** | | **45** |
 
-Keep all existing verse IDs so progress carries over. Use the original editions on Vedabase.cc for previews.
+Keep all existing verse IDs so progress carries over. Preview verse text through the Vedabase.cc API.
 
 Unit 4 links match the numbered stanzas in the [GRETIL Sanskrit edition of Bhakti-rasamrita-sindhu](https://gretil.sub.uni-goettingen.de/gretil/corpustei/sa_rUpagosvAmin-haribhaktirasAmRtasindhu.xml) to Caitanya-caritamrita:
 
